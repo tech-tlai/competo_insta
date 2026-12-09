@@ -1,0 +1,14 @@
+Limits made simple 📈 The must-know rules from NCERT Class 11, Ch 12 (Limits & Derivatives), on 6 slides 👇
+
+✅ Plug in first. If you get 0/0, factorise and cancel
+✅ (xⁿ − aⁿ)/(x − a) → n·aⁿ⁻¹
+✅ sin x/x → 1 and tan x/x → 1, but (1 − cos x)/x → 0 (x in radians!)
+✅ sin ax/bx → a/b
+⚠️ A limit exists only if LHL = RHL
+
+🧠 Quiz on the last slide: what is lim x→0 (1 − cos 2x)/x²? Comment your answer and we'll post the solution in the comments!
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #jeemains #jeeadvanced #keam #viteee #srmjee #maths #limits #calculus #limitsandderivatives #class11maths #ncertmaths #jeemaths #jeepreparation #mathstricks #competo

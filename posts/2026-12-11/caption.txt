@@ -1,0 +1,15 @@
+Quantum Numbers & Electronic Configuration in 7 slides ⚛️ The must-know points from NCERT Class 11 Chemistry (Ch 2, Structure of Atom) 👇
+
+✅ n → shell (size & energy), l → shape (0 to n − 1 = s, p, d, f), ml → orientation (−l to +l), ms → spin (+½ / −½)
+✅ Shell n holds n² orbitals and 2n² electrons
+✅ A subshell has (2l + 1) orbitals: s 2, p 6, d 10, f 14 electrons
+✅ Nodes: radial = n − l − 1, angular = l, total = n − 1
+✅ Aufbau (n + l) rule, Pauli exclusion principle & Hund's rule
+✅ Exceptions: Cr = [Ar] 3d⁵ 4s¹ and Cu = [Ar] 3d¹⁰ 4s¹ (half-filled / fully filled stability)
+
+🧠 Quiz on slide 6: which set of quantum numbers is NOT possible? Comment A, B, C or D and we'll post the solution in the comments!
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for JEE, NEET, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #jeeadvanced #chemistry #quantumnumbers #electronicconfiguration #structureofatom #aufbauprinciple #hundsrule #class11chemistry #ncertchemistry #jeechemistry #neetchemistry #jeepreparation #neetpreparation #chemistrytricks #competo

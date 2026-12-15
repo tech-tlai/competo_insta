@@ -1,0 +1,18 @@
+Chemical Kinetics in 7 slides ⚗️⏱️ The must-know formulas from NCERT Class 12 Chemistry (Ch 3 – Chemical Kinetics) 👇
+
+✅ Rate = −Δ[R]/Δt = +Δ[P]/Δt · divide by the stoichiometric coefficient
+✅ Rate = k[A]ˣ[B]ʸ · order = x + y, found by experiment
+✅ Order can be 0 or fractional; molecularity is only 1, 2 or 3
+✅ Unit of k = (mol L⁻¹)¹⁻ⁿ s⁻¹
+✅ Zero order: [R] = [R]₀ − kt, t½ = [R]₀/2k
+✅ First order: k = (2.303/t) log([R]₀/[R]), t½ = 0.693/k
+✅ t99.9% ≈ 10 t½ · pseudo first order: ester hydrolysis in excess water
+✅ Arrhenius: k = A e^(−Ea/RT) · ~10° rise → k nearly doubles
+✅ Catalyst lowers Ea but does not change ΔG or K
+
+🧠 Quiz on slide 7: 50% done in 30 min, so how long for 87.5%? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for JEE, NEET, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #neet2027 #jee2027 #chemistry #chemicalkinetics #ratelaw #halflife #arrheniusequation #physicalchemistry #class12chemistry #ncertchemistry #jeechemistry #neetchemistry #chemistrynotes #neetpreparation #jeepreparation #competo

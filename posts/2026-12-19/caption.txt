@@ -1,0 +1,20 @@
+Solutions & Colligative Properties in 7 slides 🧪 The must-know points from NCERT Class 12 Chemistry (Ch 1 – Solutions) 👇
+
+✅ Molarity M = moles of solute / volume in L (changes with temperature)
+✅ Molality m = moles of solute / kg of solvent (temperature independent)
+✅ Raoult's law: p₁ = p₁°x₁, p_total = p₁°x₁ + p₂°x₂
+✅ Henry's law: p = K_H x · higher K_H → lower solubility of the gas
+✅ Positive deviation (ethanol + acetone) → minimum boiling azeotrope
+✅ Negative deviation (chloroform + acetone) → maximum boiling azeotrope
+✅ Relative lowering of vapour pressure = x₂ (mole fraction of solute)
+✅ ΔTb = Kb m (Kb water 0.52) · ΔTf = Kf m (Kf water 1.86 K kg mol⁻¹)
+✅ Osmotic pressure π = CRT, best for molar mass of proteins & polymers
+✅ van't Hoff factor i: NaCl ≈ 2, K₂SO₄ ≈ 3, ethanoic acid in benzene ≈ 0.5
+✅ 0.9% NaCl (normal saline) is isotonic with blood; reverse osmosis → desalination
+
+🧠 Quiz on slide 7: which 0.1 m aqueous solution has the highest boiling point? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #neet2027 #jee2027 #chemistry #solutions #colligativeproperties #raoultslaw #henryslaw #osmoticpressure #vanthofffactor #physicalchemistry #class12chemistry #ncertchemistry #jeechemistry #neetchemistry #chemistrytricks #jeepreparation #neetpreparation #competo

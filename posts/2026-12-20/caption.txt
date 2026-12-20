@@ -1,0 +1,20 @@
+Molecular Basis of Inheritance in 7 slides 🧬 The must-know points from NCERT Class 12 Biology (Ch 5) 👇
+
+✅ DNA = two antiparallel strands (5′→3′ and 3′→5′), sugar–phosphate backbone outside
+✅ Chargaff: A = T (2 H-bonds), G ≡ C (3 H-bonds), so A + G = T + C
+✅ Helix pitch 3.4 nm · 10 bp per turn · 0.34 nm between base pairs
+✅ Replication is semiconservative, proved by Meselson & Stahl (¹⁵N, E. coli, CsCl)
+✅ DNA polymerase works only 5′ → 3′; leading strand continuous, lagging strand as Okazaki fragments joined by DNA ligase
+✅ Template strand (3′→5′) is copied; coding strand has the RNA sequence (T → U)
+✅ RNA pol I → 28S, 18S, 5.8S rRNA · II → hnRNA · III → tRNA, 5S rRNA, snRNA
+✅ hnRNA processing: splicing (introns out), 5′ capping, 3′ poly-A tail
+✅ 64 codons: 61 code for amino acids, 3 stop codons (UAA, UAG, UGA); AUG = start + methionine
+✅ Code is triplet, unambiguous, degenerate, nearly universal, without punctuation
+✅ Lac operon: i → repressor; z → β-galactosidase, y → permease, a → transacetylase; lactose is the inducer (negative regulation)
+
+🧠 Quiz on slide 7: a DNA sample has 20% adenine. What % is cytosine? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#neet #viteee #srmjee #neet2027 #neetbiology #biology #molecularbasisofinheritance #dna #dnareplication #transcription #geneticcode #lacoperon #genetics #molecularbiology #class12biology #ncertbiology #neetpreparation #neetug #biologynotes #competo

@@ -1,0 +1,21 @@
+Vector Algebra in 7 slides 📐 The must-know points from NCERT Class 12 Maths (Ch 10) 👇
+
+✅ Position vector of P(x, y, z): r = xî + yĵ + zk̂, |r| = √(x² + y² + z²)
+✅ Direction cosines l, m, n satisfy l² + m² + n² = 1
+✅ Vector AB = OB − OA = (x₂−x₁)î + (y₂−y₁)ĵ + (z₂−z₁)k̂
+✅ Triangle law: AB + BC = AC
+✅ Unit vector â = a/|a|
+✅ Section formula (internal, m : n): r = (mb + na)/(m + n); midpoint = (a + b)/2
+✅ Dot product a·b = |a||b| cos θ = a₁b₁ + a₂b₂ + a₃b₃ (a scalar)
+✅ a ⊥ b ⇔ a·b = 0; î·î = 1, î·ĵ = 0; a·a = |a|²
+✅ Projection of a on b = a·b/|b|
+✅ Cross product a × b = |a||b| sin θ n̂, and a × b = −(b × a)
+✅ î × ĵ = k̂, ĵ × k̂ = î, k̂ × î = ĵ; î × î = 0
+✅ Area of parallelogram = |a × b|, triangle = ½|a × b|; a × b = 0 ⇔ a ∥ b
+
+🧠 Quiz on slide 6: find λ if a = 2î + λĵ + k̂ and b = î − 2ĵ + 3k̂ are perpendicular. Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for JEE, KEAM, VITEEE, SRMJEE & NEET.
+
+#jee #keam #viteee #srmjee #jeemains #jeeadvanced #jee2027 #maths #mathematics #vectoralgebra #vectors #dotproduct #crossproduct #class12maths #ncertmaths #jeemaths #jeepreparation #mathstricks #mathsnotes #competo

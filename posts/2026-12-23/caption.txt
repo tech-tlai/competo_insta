@@ -1,0 +1,21 @@
+Electrochemistry in 7 slides ⚡ The must-know formulas from NCERT Class 12 Chemistry (Ch 2 – Electrochemistry) 👇
+
+✅ Anode = oxidation, cathode = reduction (galvanic cell: anode −, cathode +)
+✅ Cell EMF: E°cell = E°right − E°left · Daniell cell = 1.10 V
+✅ Nernst (298 K): E = E° − (0.059/n) log Q
+✅ At equilibrium E = 0, so log Kc = nE°/0.059
+✅ Gibbs energy: ΔG° = −nFE°
+✅ Conductivity: κ = (1/R)(l/A) · Cell constant G* = l/A
+✅ Molar conductivity: Λm = κ × 1000/c (κ in S cm⁻¹, c in mol L⁻¹)
+✅ On dilution: κ decreases, Λm increases
+✅ Strong electrolytes: Λm = Λ°m − A√c
+✅ Kohlrausch's law: Λ°m = ν₊λ°₊ + ν₋λ°₋ · Weak electrolytes: α = Λm/Λ°m
+✅ Faraday: m = MIt/(nF), with 1 F ≈ 96500 C mol⁻¹
+✅ Electrolysis of aqueous NaCl: H₂ at the cathode, Cl₂ at the anode
+
+🧠 Quiz on slide 7: find E° of the Zn–Ag cell. Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #neet2027 #jee2027 #chemistry #electrochemistry #nernstequation #galvaniccell #kohlrauschlaw #faradayslaws #electrolysis #physicalchemistry #class12chemistry #ncertchemistry #jeechemistry #neetchemistry #chemistryformulas #chemistrytricks #jeepreparation #neetpreparation #competo

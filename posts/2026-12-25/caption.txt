@@ -1,0 +1,19 @@
+Probability & Bayes' Theorem in 7 slides 🎲 The must-know formulas from NCERT Class 12 Maths (Ch 13 – Probability) 👇
+
+✅ Conditional probability: P(E|F) = P(E∩F)/P(F), with P(F) ≠ 0
+✅ Complement: P(E′|F) = 1 − P(E|F)
+✅ Multiplication rule: P(E∩F) = P(E)·P(F|E) = P(F)·P(E|F)
+✅ Three events: P(E∩F∩G) = P(E)·P(F|E)·P(G|E∩F)
+✅ Independent events: P(E∩F) = P(E)·P(F)
+✅ At least one of two independent events: 1 − P(E′)·P(F′)
+✅ Independent is NOT the same as mutually exclusive
+✅ Total probability: P(A) = Σ P(Eⱼ)·P(A|Eⱼ)
+✅ Bayes: P(Eᵢ|A) = P(Eᵢ)·P(A|Eᵢ) / Σ P(Eⱼ)·P(A|Eⱼ)
+✅ Tree trick: multiply along a branch, add the branches that end in A
+
+🧠 Quiz on slide 6: a red ball is drawn. What is the probability that it came from Bag I? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for JEE, NEET, KEAM, VITEEE & SRMJEE.
+
+#jee #keam #viteee #srmjee #jeemains #jeeadvanced #jee2027 #keam2027 #maths #probability #bayestheorem #conditionalprobability #independentevents #totalprobability #class12maths #ncertmaths #jeemaths #mathsformulas #mathstricks #jeepreparation #competo

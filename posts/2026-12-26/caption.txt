@@ -1,0 +1,20 @@
+Photoelectric Effect in 7 slides ⚡ The must-know points from NCERT Class 12 Physics (Ch 11 – Dual Nature of Radiation & Matter) 👇
+
+✅ Photon energy: E = hν = hc/λ, with hc ≈ 1240 eV nm
+✅ Photon momentum: p = h/λ = E/c (rest mass 0, charge 0)
+✅ Work function: φ₀ = hν₀ = hc/λ₀, the least energy needed to free an electron
+✅ Einstein's equation: Kmax = hν − φ₀
+✅ Stopping potential: eV₀ = Kmax
+✅ No emission if ν < ν₀ (λ > λ₀), however bright the light
+✅ Higher intensity → more current, same Kmax and V₀
+✅ Higher frequency → higher Kmax and V₀
+✅ V₀ vs ν graph: slope = h/e, the same for every metal
+✅ de Broglie wavelength: λ = h/p = h/mv = h/√(2mK)
+✅ Electron accelerated through V volts: λ = 1.227/√V nm
+
+🧠 Quiz on slide 7: light ejects electrons from a metal. If its frequency is doubled, what happens to Kmax? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #neet2027 #jee2027 #physics #photoelectriceffect #dualnature #modernphysics #photon #einstein #debroglie #matterwaves #class12physics #ncertphysics #jeephysics #neetphysics #physicsformulas #physicstricks #jeepreparation #neetpreparation #competo

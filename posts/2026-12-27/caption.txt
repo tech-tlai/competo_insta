@@ -1,0 +1,21 @@
+Coordination Compounds in 7 slides 🧪 The must-know points from NCERT Class 12 Chemistry (Ch 5 – Coordination Compounds) 👇
+
+✅ Primary valence = oxidation state (ionisable), secondary valence = coordination number
+✅ Denticity: NH₃, H₂O, Cl⁻ = 1 · en, oxalate = 2 · EDTA⁴⁻ = 6
+✅ Coordination number counts donor atoms: [Fe(C₂O₄)₃]³⁻ → 6
+✅ Naming: ligands A→Z, then metal with oxidation state. Anionic complexes end in "-ate"
+✅ Geometrical isomers: cis and trans [Pt(NH₃)₂Cl₂]
+✅ Optical isomers: cis-[CoCl₂(en)₂]⁺ is chiral, trans is not
+✅ Linkage isomers: –NO₂ vs –ONO
+✅ sp³ tetrahedral [NiCl₄]²⁻ · dsp² square planar [Ni(CN)₄]²⁻
+✅ sp³d² outer orbital [CoF₆]³⁻ · d²sp³ inner orbital [Co(NH₃)₆]³⁺
+✅ Octahedral field: eg set at +0.6 Δo, t₂g set at −0.4 Δo · Δt = (4/9) Δo
+✅ Δo > P → low spin · Δo < P → high spin
+✅ Ligand strength: I⁻ < Cl⁻ < F⁻ < H₂O < NH₃ < en < CN⁻ < CO
+
+🧠 Quiz on slide 7: find the spin-only magnetic moment of [Fe(CN)₆]³⁻. Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #neet2027 #jee2027 #chemistry #coordinationcompounds #crystalfieldtheory #isomerism #hybridisation #iupacnaming #ligands #inorganicchemistry #class12chemistry #ncertchemistry #jeechemistry #neetchemistry #chemistrynotes #chemistrytricks #jeepreparation #neetpreparation #competo

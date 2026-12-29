@@ -1,0 +1,19 @@
+Matrices & Determinants in 7 slides 🧮 The must-know points from NCERT Class 12 Maths (Ch 3 & 4) 👇
+
+✅ Order check: (m×n)(n×p) = m×p, so columns of A must equal rows of B
+✅ AB ≠ BA in general, and AB = O does not force A = O or B = O
+✅ Reversal rules: (AB)′ = B′A′ and (AB)⁻¹ = B⁻¹A⁻¹
+✅ Symmetric: A′ = A · Skew-symmetric: A′ = −A, with every diagonal element 0
+✅ Any square matrix: A = ½(A + A′) + ½(A − A′)
+✅ For order n: |kA| = kⁿ|A| · |AB| = |A||B|
+✅ Triangle area by determinant. If it is 0, the points are collinear
+✅ A⁻¹ = adj A / |A| (only when |A| ≠ 0) · A(adj A) = |A| I · |adj A| = |A|ⁿ⁻¹
+✅ AX = B: |A| ≠ 0 gives the unique solution X = A⁻¹B
+✅ |A| = 0: (adj A)B ≠ O means no solution, (adj A)B = O means infinitely many or none
+
+🧠 Quiz on slide 7: A is a 3×3 matrix with |A| = 4. Find |2A⁻¹|. Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #keam #viteee #srmjee #jee2027 #jeemain #jeeadvanced #maths #matrices #determinants #matricesanddeterminants #inversematrix #adjoint #algebra #linearequations #class12maths #ncertmaths #jeemaths #mathstricks #mathsformulas #competo

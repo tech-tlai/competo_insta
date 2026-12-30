@@ -145,9 +145,17 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 @media(max-width:1080px){.seats>.cols{display:none}.seats>li{grid-template-columns:minmax(0,1fr) auto}.seats .on{display:inline}.seats>li>span:not(.r){grid-column:1;padding-left:48px;font-size:13px;color:var(--quiet)}.seats>li>.r{grid-row:1;grid-column:2}}
 .covered{margin-top:14px}.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 32px;margin-top:22px}
 .chapters li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line)}.chapters ul,.chapters p{margin-top:10px}.chapters .link-button{flex:none;min-height:44px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;color:var(--quiet)}.steps span:last-child{color:var(--ink);font-weight:700}.steps svg.i{width:14px;height:14px}
+.gain{margin-left:auto;text-align:right}.list .gain+.link-button{min-width:150px;justify-content:flex-end}.again{margin-top:4px}
+.pick.wide{flex-wrap:wrap;margin-left:0;font-size:15px;color:var(--ink)}.seg.spaced{margin-top:14px;max-width:100%;overflow-x:auto}.seg.spaced button{flex:none}
+.history td,.history thead th{white-space:nowrap}.history thead .cmp{color:var(--ink);font-weight:650}.history tbody th{padding-block:6px}td.down{color:var(--orange-ink)}
+.scores.five>li{padding-block:8px}
+@media(max-width:600px){.history{font-size:14px}.history th,.history td{padding-inline:7px}.history th:first-child{position:sticky;left:0;padding-left:0;background:var(--surface)}.list .gain{flex:1 0 100%;order:2;margin:0;display:flex;align-items:center;gap:10px;text-align:left}.list .gain p{margin:0}.list .gain+.link-button{min-width:0}}
+@media(max-width:900px){.scores.four .avg{display:block}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
 <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
 <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
 <symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" /> <path d="M3 10h18" /> <path d="M16 19h6" /> <path d="M19 16v6" /></symbol>
@@ -197,8 +205,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   const joined = (list, existing) => list.map((name, index) => ({ id: name, name, status: 'Joined', personalPlan: index < existing }));
   // Each assigned seat keeps the date it was given. Sample dates.
   const license = { purchased: 22, validUntil: '2027-12-31', assigned: new Map([
-    ...names.slice(4, 18).map((name, index) => [name, index < 9 ? '2026-12-07' : '2026-12-14']),
-    ...eveningNames.slice(2, 8).map(name => [name, '2026-12-21'])
+    ...names.slice(4, 18).map((name, index) => [name, index < 9 ? '2026-12-01' : '2026-12-03']),
+    ...eveningNames.slice(2, 8).map(name => [name, '2026-12-07'])
   ]) };
   const today = () => {
     const now = new Date();
@@ -209,7 +217,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     { topic: 'Sequences and Series', date: '2027-01-10', maxMarks: 20 },
     { topic: 'Elimination Method', date: '2027-01-08', maxMarks: 20 },
     { topic: 'Quadratic Equations', date: '2027-01-06', maxMarks: 20 },
-    { topic: 'Linear Equations', date: '2027-01-04', maxMarks: 20 }
+    { topic: 'Linear Equations', date: '2027-01-04', maxMarks: 20 },
+    { topic: 'The Discriminant', date: '2026-12-28', maxMarks: 20 },
+    { topic: 'Elimination Method', date: '2026-12-22', maxMarks: 20 },
+    { topic: 'The Discriminant', date: '2026-12-15', maxMarks: 20 },
+    { topic: 'Linear Equations', date: '2026-12-10', maxMarks: 20 }
   ];
   function completedExams(studentNames, marksByExam) {
     return sharedExams.map((exam, index) => ({
@@ -272,7 +284,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         [17, 16, 15, 18, 14, 16, 17, 18, 16, 14, 17, 15, 16, null, 18, 17, 15, 16, 17, 15],
         [13, 14, 11, 12, 11, 12, 12, 14, 13, 12, 12, 13, 12, null, 14, 13, 12, 13, 12, 11],
         [17, 18, 16, 18, 16, 15, 18, 19, 17, 16, 17, 15, 16, 18, 19, 18, 16, 17, 16, null],
-        [18, 19, 18, 16, 17, 18, 19, 17, 16, 18, null, 17, 18, 19, 17, 16, 18, 18, 17, 19]
+        [18, 19, 18, 16, 17, 18, 19, 17, 16, 18, null, 17, 18, 19, 17, 16, 18, 18, 17, 19],
+        [10, 9, 10, 9, 11, 12, 12, 12, 11, 13, 11, 10, 12, 11, null, 12, 10, 11, 9, 10],
+        [14, 13, 13, 14, 12, 14, 15, 16, 14, 13, 15, null, 14, 15, 15, 14, 13, 12, 14, 13],
+        [8, 8, 9, 10, 9, 9, 10, 11, 10, 12, 9, 9, 11, 10, 9, null, 9, 10, 8, 9],
+        [15, 14, 16, 13, 15, 14, 16, 15, 14, 16, 13, 14, 15, 16, 15, null, 14, 15, 14, 16]
       ]),
       tests: [{ title: 'Quadratic Equations Topic Test', kind: 'Topic test', topic: 'Quadratic Equations', questions: questionBank['Quadratic Equations'], date: '2027-01-16', time: '07:00', duration: 45, release: 'After the test' }]
     },
@@ -284,7 +300,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         [18, 19, 15, 17, 16, 19, 18, 17, 18, 16],
         [11, 12, 10, 17, 17, 16, 18, 16, 16, 17],
         [13, 12, 11, 14, 13, 12, 14, 13, 12, null],
-        [14, 15, 14, 13, 12, 14, 14, 15, 13, 14]
+        [14, 15, 14, 13, 12, 14, 14, 15, 13, 14],
+        [7, 9, 8, 9, 12, 11, 10, 10, 9, 10],
+        [12, 13, 11, 14, 15, 14, 15, 13, 14, null],
+        [7, 8, 8, 9, 10, 9, null, 9, 10, 9],
+        [12, 13, 12, 14, 11, 13, 12, null, 13, 12]
       ]),
       tests: [{ title: 'Linear Equations Topic Test', kind: 'Topic test', topic: 'Linear Equations', questions: questionBank['Linear Equations'], date: '2027-01-20', time: '18:00', duration: 30, release: 'Manually' }]
     }
@@ -317,7 +337,15 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   const strongThreshold = 75;
   const practiceThreshold = 65;
   const percentage = value => value === null ? '—' : `${value}%`;
-  const examName = exam => `${exam.topic} Topic Test`;
+  // Tests on the same topic are numbered in date order.
+  const attemptOf = exam => {
+    const same = sharedExams.filter(other => other.topic === exam.topic);
+    return { number: same.filter(other => other.date <= exam.date).length, total: same.length };
+  };
+  const examName = exam => {
+    const { number, total } = attemptOf(exam);
+    return `${exam.topic} Topic Test${total > 1 ? ` ${number}` : ''}`;
+  };
 
   function examStats(exams, student) {
     let assigned = 0;
@@ -364,7 +392,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     if (!points.length) return '<section class="panel"><h2>Average score by test</h2><p class="empty">Averages appear here after students submit a test.</p></section>';
     const summary = points.map(point => `${dateLabel(point.date)} ${percentage(point.average)}`).join(', ');
     return `<section class="panel"><div class="panel-head"><h2>Average score by test</h2>${link('All test results', 'completed-exams')}</div>
-      <p class="muted small">Select a test to see every student’s marks</p>
+      <p class="muted small" data-timeline-note>Select a test to see every student’s marks</p>
       <div class="plot" data-timeline role="group" aria-label="${esc(`Average test scores: ${summary}`)}"></div></section>`;
   }
 
@@ -372,9 +400,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const plot = screen.querySelector('[data-timeline]');
     if (!plot || !plot.clientWidth || plot.dataset.width === String(plot.clientWidth)) return;
     const exams = batch().completed;
-    const points = exams.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
+    const all = exams.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
       .filter(point => point.average !== null).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
     const width = plot.clientWidth;
+    const points = all.slice(-Math.max(2, Math.floor((width - 42) / 50)));
+    screen.querySelector('[data-timeline-note]').textContent = `${points.length < all.length ? `Latest ${points.length} of ${all.length} tests. ` : ''}Select a test to see every student’s marks`;
     const height = plot.clientHeight;
     plot.dataset.width = width;
     const left = 42;
@@ -384,6 +414,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const bottom = height - (wide ? 50 : 30);
     const x = index => left + step * (index + .5);
     const y = score => bottom - score * (bottom - top) / 100;
+    // Labels go under a low point, where the line would otherwise cross them.
+    const dip = index => points.length > 1 && [points[index - 1], points[index + 1]].every(near => !near || near.average > points[index].average);
     const line = points.map((point, index) => `${x(index)},${y(point.average)}`).join(' ');
     plot.innerHTML = `<svg aria-hidden="true">
       <rect x="${left}" y="${y(practiceThreshold)}" width="${width - left}" height="${bottom - y(practiceThreshold)}" fill="var(--orange-tint)" opacity=".6"/>
@@ -391,17 +423,96 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       <text x="${left + 10}" y="${bottom - 10}" style="fill:var(--orange-ink)">Below ${practiceThreshold}%: needs practice</text>
       <polyline points="${line}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
       ${points.map((point, index) => `<circle cx="${x(index)}" cy="${y(point.average)}" r="6" fill="${point.average < practiceThreshold ? 'var(--orange)' : 'var(--blue)'}" stroke="var(--surface)" stroke-width="2"/>
-        <text class="v" x="${x(index)}" y="${y(point.average) - 13}" text-anchor="middle">${percentage(point.average)}</text>
+        <text class="v" x="${x(index)}" y="${y(point.average) + (dip(index) ? 24 : -13)}" text-anchor="middle">${percentage(point.average)}</text>
         <text x="${x(index)}" y="${bottom + 20}" text-anchor="middle">${dateLabel(point.exam.date)}</text>
         ${wide ? `<text x="${x(index)}" y="${bottom + 39}" text-anchor="middle">${esc(point.exam.topic)}</text>` : ''}`).join('')}</svg>
       ${points.map((point, index) => `<button type="button" style="left:${left + step * index}px;width:${step}px" data-action="exam-results" data-index="${point.index}" aria-label="${esc(`${examName(point.exam)}, average ${percentage(point.average)}`)}"><span class="tip"><b>${esc(point.exam.topic)}</b><br>${percentage(point.average)} average<br>${point.submitted} of ${point.assigned} submitted</span></button>`).join('')}`;
   }
 
+  // ---- tests repeated on one topic ----
+  // Oldest first, only tests that somebody submitted.
+  const topicTests = (group, topic) => group.completed.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
+    .filter(test => test.exam.topic === topic && test.average !== null).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
+  const latestByTopic = group => [...new Set(group.completed.map(exam => exam.topic))]
+    .map(topic => ({ topic, tests: topicTests(group, topic) })).filter(row => row.tests.length)
+    .map(row => ({ ...row, average: row.tests.at(-1).average }));
+  const studentScore = (exam, name) => {
+    const result = exam.results.find(row => row.student === name);
+    return result ? { score: result.marks === null ? null : Math.round(100 * result.marks / exam.maxMarks), missed: result.marks === null } : { score: null, missed: false };
+  };
+  const historyLink = (topic, label, data = '') => `<button type="button" class="link-button" data-action="topic-history" data-index="${syllabusTopics.indexOf(topic)}" ${data} aria-label="${esc(`${label} on ${topic}`)}">${label}</button>`;
+  const compared = (group, now, before) => group.roster.filter(student => student.status !== 'Invited').map(({ name }) => {
+    const latest = studentScore(now, name);
+    const earlier = studentScore(before, name);
+    return { name, latest: latest.score, change: latest.score === null || earlier.score === null ? null : latest.score - earlier.score };
+  });
+  const tally = rows => ({ improved: rows.filter(row => row.change > 0).length, dropped: rows.filter(row => row.change < 0).length, same: rows.filter(row => row.change === 0).length, none: rows.filter(row => row.change === null).length });
+
+  function repeatedTopics(group) {
+    const topics = latestByTopic(group).filter(row => row.tests.length > 1);
+    return `<section class="panel"><h2>Topics tested more than once</h2>${topics.length ? `<ul class="list">${topics.map(({ topic, tests }) => {
+      const [before, now] = tests.slice(-2);
+      const { improved, dropped } = tally(compared(group, now.exam, before.exam));
+      return `<li class="row-head"><div><h3>${esc(topic)}</h3><p class="steps num">${tests.map(test => `<span>${percentage(test.average)}</span>`).join(icon('arrow-right'))}</p></div>
+        <div class="gain">${delta(now.average - before.average)}<p class="muted small">${improved} improved, ${dropped} dropped</p></div>${historyLink(topic, `Compare ${tests.length} tests`)}</li>`;
+    }).join('')}</ul>` : '<p class="empty">When a topic is tested again, the batch and each student are compared with the earlier test here.</p>'}</section>`;
+  }
+
+  const historySorts = {
+    drop: ['Biggest drop', (a, b) => (a.change ?? 999) - (b.change ?? 999) || a.name.localeCompare(b.name)],
+    gain: ['Biggest improvement', (a, b) => (b.change ?? -999) - (a.change ?? -999) || a.name.localeCompare(b.name)],
+    low: ['Lowest latest score', (a, b) => (a.latest ?? 999) - (b.latest ?? 999) || a.name.localeCompare(b.name)],
+    name: ['Name', (a, b) => a.name.localeCompare(b.name)]
+  };
+
+  function showTopicHistory(topic, from = {}) {
+    // Coming back from a student keeps the choices made here.
+    if (!from.keep || state.history?.topic !== topic) state.history = { topic, base: '', sort: 'drop', filter: 'all', exam: from.exam, student: from.student };
+    const { exam, student } = state.history;
+    const backButton = student ? back(`Back to ${esc(student)}`, 'student-result').replace('data-action', `data-student="${esc(student)}" data-action`)
+      : exam ? back('Back to test results', 'exam-results', Number(exam))
+      : state.view === 'progress' ? back('Back to progress', 'go-progress') : back('Back to overview', 'go-overview');
+    showReport(`${topic}: test comparison`, `<div data-history>${historyBody()}</div>`, backButton);
+  }
+
+  function changeHistory(change, focus) {
+    Object.assign(state.history, change);
+    const body = screen.querySelector('[data-history]');
+    body.innerHTML = historyBody();
+    body.querySelector(focus)?.focus({ preventScroll: true });
+  }
+
+  function historyBody() {
+    const group = batch();
+    const { topic, base, sort, filter } = state.history;
+    const tests = topicTests(group, topic);
+    const now = tests.at(-1);
+    const before = tests.slice(0, -1).find(test => test.exam.date === base) ?? tests.at(-2);
+    if (!before) return '<section class="panel"><p class="empty">This topic has only one completed test, so there is nothing to compare yet.</p></section>';
+    const label = test => `Test ${attemptOf(test.exam).number}`;
+    const all = compared(group, now.exam, before.exam);
+    const counts = tally(all);
+    const filters = { all: ['All', () => true, all.length], improved: ['Improved', row => row.change > 0, counts.improved], dropped: ['Dropped', row => row.change < 0, counts.dropped], same: ['No change', row => row.change === 0, counts.same], none: ['Not compared', row => row.change === null, counts.none] };
+    const rows = all.filter(filters[filter][1]).sort(historySorts[sort][1]);
+    return `<div class="stack"><div class="actions"><label class="pick wide">Compare ${label(now)} (${dateLabel(now.exam.date)}) with <select id="ct-history-base" data-history-base>${tests.slice(0, -1).reverse().map(test => `<option value="${test.exam.date}" ${test === before ? 'selected' : ''}>${label(test)}, ${dateLabel(test.exam.date)}</option>`).join('')}</select></label></div>
+      ${kpis('Comparison summary', [['Batch average', percentage(now.average), `${delta(now.average - before.average)} from ${percentage(before.average)}`], ['Improved', counts.improved, counts.improved === 1 ? 'student' : 'students'], ['Dropped', counts.dropped, counts.none ? `${counts.none} not compared` : counts.dropped === 1 ? 'student' : 'students']])}
+      <section class="panel"><h2>Batch performance</h2><ul class="bars">${tests.map((test, index) => `<li><div class="row-head"><span>${link(`${label(test)}, ${dateLabel(test.exam.date)}`, 'exam-results', test.index)}</span><span class="id">${index ? `<span class="small">${delta(test.average - tests[index - 1].average)}</span>` : ''}<b class="num">${percentage(test.average)}</b></span></div>
+        ${track(test.average, { style: test === now ? '' : 'soft' })}<p class="muted small panel-copy">${test.submitted} of ${test.assigned} submitted</p></li>`).join('')}</ul></section>
+      <section class="panel"><div class="panel-head"><h2>Student performance</h2><label class="pick">Sort by <select id="ct-history-sort" data-history-sort>${Object.entries(historySorts).map(([key, [text]]) => `<option value="${key}" ${key === sort ? 'selected' : ''}>${text}</option>`).join('')}</select></label></div>
+        <div class="seg spaced" role="group" aria-label="Filter by change">${Object.entries(filters).filter(([key, [, , size]]) => key === 'all' || key === filter || size).map(([key, [text, , size]]) => `<button type="button" data-history-filter="${key}" aria-pressed="${key === filter}">${text} ${size}</button>`).join('')}</div>
+        ${rows.length ? `<div class="scroll"><table class="history"><thead><tr><th scope="col">Student</th>${tests.map(test => `<th scope="col"${test === now || test === before ? ' class="cmp"' : ''}>${label(test)}<br>${dateLabel(test.exam.date)}</th>`).join('')}<th scope="col">Change</th></tr></thead>
+        <tbody>${rows.map(({ name, change }) => `<tr><th scope="row">${studentLink(name, undefined, 'topic')}</th>${tests.map(test => {
+          const { score, missed } = studentScore(test.exam, name);
+          return `<td class="${score !== null && score < practiceThreshold ? 'down' : ''}">${score === null ? `<span class="muted">${missed ? 'Missed' : '—'}</span>` : percentage(score)}</td>`;
+        }).join('')}<td>${change === 0 ? '<span class="muted">Same</span>' : delta(change, '')}</td></tr>`).join('')}</tbody></table></div>
+        <p class="muted small panel-copy">Change is in percentage points and compares ${label(now)} with ${label(before)}. Orange scores are below ${practiceThreshold}%. Students who missed either test aren’t compared.</p>` : '<p class="empty">No students in this group.</p>'}</section></div>`;
+  }
+
   // ---- overview ----
   function followUpOptions() {
     const group = batch();
-    return topicAverages(group.completed).filter(row => row.average !== null && row.average < practiceThreshold).map(({ topic, average }) => {
-      const exams = group.completed.filter(exam => exam.topic === topic);
+    return latestByTopic(group).filter(row => row.average < practiceThreshold).map(({ topic, average, tests }) => {
+      const exams = [tests.at(-1).exam];
       const recipients = enrolled(group).map(student => student.name).filter(name => {
         const { average } = examStats(exams, name);
         return average !== null && average < practiceThreshold;
@@ -412,7 +523,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   function followUpItems() {
     return followUpOptions().map(({ topic, average, recipients }, index) => `<li><div class="row-head"><h3>${esc(topic)}</h3><span class="pill down">${percentage(average)} average</span></div>
-      <p class="muted small">${plural(recipients.length, 'student')} scored below ${practiceThreshold}%</p>${action('Schedule follow-up', 'follow-up', '', index)}</li>`).join('');
+      <p class="muted small">${plural(recipients.length, 'student')} scored below ${practiceThreshold}% in the latest test</p>${action('Schedule follow-up', 'follow-up', '', index)}</li>`).join('');
   }
 
   function attention(group) {
@@ -468,11 +579,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       }).join('')}</ul></section>`.replace('tests both batches could take', active.length === 2 ? 'tests shared by both batches' : 'completed tests');
   }
 
-  function topicResults(exams) {
-    const topics = topicAverages(exams).filter(row => row.average !== null).sort((left, right) => left.average - right.average);
+  function topicResults(group) {
+    const topics = latestByTopic(group).sort((left, right) => left.average - right.average);
     if (!topics.length) return '<section class="panel"><h2>Topic mastery</h2><p class="empty">Topic scores appear after students complete a test.</p></section>';
-    return `<section class="panel"><h2>Topic mastery</h2><p class="muted small">Strong is ${strongThreshold}% and above. Below ${practiceThreshold}% needs practice.</p>
-      <ul class="bars">${topics.map(({ topic, average }) => `<li><div class="row-head"><h3>${esc(topic)}</h3><span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span></div>${track(average, { style: tone(average) })}</li>`).join('')}</ul></section>`;
+    return `<section class="panel"><h2>Topic mastery</h2><p class="muted small">Based on the latest test. Strong is ${strongThreshold}% and above. Below ${practiceThreshold}% needs practice.</p>
+      <ul class="bars">${topics.map(({ topic, average, tests }) => `<li><div class="row-head"><h3>${esc(topic)}</h3><span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span></div>${track(average, { style: tone(average) })}${tests.length > 1 ? `<div class="row-head again"><span class="small">${delta(average - tests.at(-2).average)} <span class="muted">from the previous test</span></span>${historyLink(topic, `Compare ${tests.length} tests`)}</div>` : ''}</li>`).join('')}</ul></section>`;
   }
 
   function examRows(exams) {
@@ -520,7 +631,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       <div class="grid">${examTimeline(group.completed)}${attention(group)}</div>
       ${topicsToAssess(group)}
       ${studentScoreCharts(group)}
-      <div class="grid even">${topicResults(group.completed)}${batchComparison()}</div>`;
+      <div class="grid even">${topicResults(group)}${batchComparison()}</div>`;
   }
 
   // ---- reports ----
@@ -535,9 +646,9 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const cell = average => `<td>${average === null ? '—' : `<span class="pill ${tone(average)}">${percentage(average)}</span>`}</td>`;
     const row = (label, exams) => `<tr><th scope="row">${esc(label)}</th>${groups.map(group => cell(examStats(exams(group)).average)).join('')}</tr>`;
     showReport('Compare batches', `<section class="panel"><h2>Average score by topic</h2>
-      <p class="muted small">Green is ${strongThreshold}% and above. Orange is below ${practiceThreshold}% and needs practice.</p>
+      <p class="muted small">Topic scores are from the latest test on each topic. Green is ${strongThreshold}% and above. Orange is below ${practiceThreshold}% and needs practice.</p>
       <div class="scroll"><table><thead><tr><th scope="col">Topic</th>${groups.map(group => `<th scope="col">${esc(group.name)}</th>`).join('')}</tr></thead>
-      <tbody>${row('All tests', group => group.completed)}${topics.map(topic => row(topic, group => group.completed.filter(exam => exam.topic === topic))).join('')}</tbody></table></div></section>`);
+      <tbody>${row('All tests', group => group.completed)}${topics.map(topic => row(topic, group => topicTests(group, topic).slice(-1).map(test => test.exam))).join('')}</tbody></table></div></section>`);
   }
 
   function studentLink(student, sourceExam, source) {
@@ -553,32 +664,50 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const exam = batch().completed[index];
     const { average, assigned, submitted } = examStats([exam]);
     const below = exam.results.filter(({ marks }) => marks !== null && 100 * marks / exam.maxMarks < practiceThreshold).length;
+    const tests = topicTests(batch(), exam.topic);
+    const at = tests.findIndex(test => test.index === index);
+    const before = tests[at - 1];
     const results = [...exam.results].sort((a, b) => (b.marks ?? -1) - (a.marks ?? -1) || a.student.localeCompare(b.student));
-    showReport(examName(exam), `${kpis('Test summary', [['Batch average', percentage(average), dateLabel(exam.date)], ['Submitted', `${submitted}/${assigned}`, `${assigned - submitted} missed`], [`Below ${practiceThreshold}%`, below, below === 1 ? 'student' : 'students']])}
+    showReport(examName(exam), `${kpis('Test summary', [['Batch average', percentage(average), before ? `${delta(average - before.average)} from the previous test` : dateLabel(exam.date)], ['Submitted', `${submitted}/${assigned}`, `${assigned - submitted} missed`], [`Below ${practiceThreshold}%`, below, below === 1 ? 'student' : 'students']])}
       <section class="panel"><div class="panel-head"><h2>Student scores</h2><div class="key"><span><b></b>Student</span><span><i></i>Batch average</span></div></div>
-      <ul class="scores four">${results.map(({ student, marks }) => {
+      ${tests.length > 1 ? `<div class="row-head"><p class="muted small">${before ? `Change is from Test ${attemptOf(before.exam).number} on this topic, ${dateLabel(before.exam.date)}` : `${dateLabel(exam.date)}. The first test on this topic`}</p>${historyLink(exam.topic, `Compare ${tests.length} tests`, `data-exam="${index}"`)}</div>` : ''}
+      <ul class="scores ${before ? 'five' : 'four'}">${results.map(({ student, marks }) => {
         const score = marks === null ? null : Math.round(100 * marks / exam.maxMarks);
+        const earlier = before ? studentScore(before.exam, student).score : null;
         return `<li><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student))}</span>${studentLink(student, index)}</div>${track(score, { mark: average, style: tone(score) === 'down' ? 'down' : '' })}
-          <span class="r num">${marks === null ? '' : `${marks}/${exam.maxMarks}`}</span>${marks === null ? '<span class="r"><span class="pill down">Missed</span></span>' : `<b class="r num">${percentage(score)}</b>`}</li>`;
+          <span class="r num avg">${marks === null ? '' : `${marks}/${exam.maxMarks}`}</span>${marks === null ? '<span class="r"><span class="pill down">Missed</span></span>' : `<b class="r num">${percentage(score)}</b>`}${before ? `<span class="r small">${delta(earlier === null || score === null ? null : score - earlier)}</span>` : ''}</li>`;
       }).join('')}</ul></section>`, back('Back to completed tests', 'completed-exams'));
+  }
+
+  function studentRepeats(student) {
+    const rows = latestByTopic(batch()).map(({ topic, tests }) => ({ topic, tests, scores: tests.map(test => studentScore(test.exam, student)) }))
+      .filter(({ tests, scores }) => tests.length > 1 && scores.some(({ score, missed }) => score !== null || missed));
+    if (!rows.length) return '';
+    return `<section class="panel"><h2>Progress on repeated topics</h2><ul class="list">${rows.map(({ topic, tests, scores }) => {
+      const change = scores.at(-1).score === null || scores.at(-2).score === null ? null : scores.at(-1).score - scores.at(-2).score;
+      return `<li class="row-head"><div><h3>${esc(topic)}</h3><p class="steps num">${scores.map(({ score, missed }) => `<span>${score === null ? (missed ? 'Missed' : '—') : percentage(score)}</span>`).join(icon('arrow-right'))}</p></div>
+        <div class="gain">${delta(change)}<p class="muted small">Batch ${percentage(tests.at(-2).average)} to ${percentage(tests.at(-1).average)}</p></div>${historyLink(topic, 'Compare with batch', `data-student="${esc(student)}"`)}</li>`;
+    }).join('')}</ul></section>`;
   }
 
   function showStudentResult(student, sourceExam, source) {
     const exams = batch().completed;
     const { average, assigned, submitted } = examStats(exams, student);
-    const backButton = source === 'licenses' ? back('Back to licenses', 'go-licenses')
+    const backButton = source === 'topic' && state.history ? back(`Back to test comparison`, 'topic-history', syllabusTopics.indexOf(state.history.topic)).replace('data-action', 'data-keep="1" data-action')
+      : source === 'licenses' ? back('Back to licenses', 'go-licenses')
       : source === 'edit' ? back('Back to edit batch', 'edit-batch', groupIndex(batch()))
       : source === 'batches' ? back('Back to batches', 'go-manage')
       : source === 'dashboard' ? back('Back to overview', 'go-overview')
       : sourceExam === undefined ? back('Back to students', 'go-students')
       : back('Back to test results', 'exam-results', Number(sourceExam));
     showReport(student, `${kpis('Student summary', [['Average score', percentage(average), `Batch average ${percentage(examStats(exams).average)}`], ['Submitted', `${submitted}/${assigned}`, 'tests'], ['Missed', assigned - submitted, assigned - submitted === 1 ? 'test' : 'tests']])}
+      ${studentRepeats(student)}
       <section class="panel"><div class="panel-head"><h2>Results by test</h2><div class="key"><span><b></b>${esc(student.split(' ')[0])}</span><span><i></i>Batch average</span></div></div>
       ${exams.length ? `<ul class="scores four">${exams.map((exam, index) => {
         const result = exam.results.find(row => row.student === student);
         const score = result?.marks == null ? null : Math.round(100 * result.marks / exam.maxMarks);
         const batchAverage = examStats([exam]).average;
-        return `<li><div>${link(esc(exam.topic), 'exam-results', index).replace('link-button', 'link-button name')}<p class="muted small">${dateLabel(exam.date)}</p></div>${track(score, { mark: batchAverage, style: tone(score) === 'down' ? 'down' : '' })}
+        return `<li><div>${link(esc(`${exam.topic}${attemptOf(exam).total > 1 ? `, test ${attemptOf(exam).number}` : ''}`), 'exam-results', index).replace('link-button', 'link-button name')}<p class="muted small">${dateLabel(exam.date)}</p></div>${track(score, { mark: batchAverage, style: tone(score) === 'down' ? 'down' : '' })}
           <span class="r num">${score === null ? '' : `${result.marks}/${exam.maxMarks}`}</span>${score === null ? `<span class="r"><span class="pill down">${result ? 'Missed' : 'Not assigned'}</span></span>` : `<b class="r num">${percentage(score)}</b>`}</li>`;
       }).join('')}</ul>` : '<p class="empty">Results appear after the first completed test.</p>'}</section>`, backButton);
   }
@@ -745,8 +874,9 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   function progress() {
     const items = followUpItems();
-    return `${header('Progress')}<div class="grid">${topicResults(batch().completed)}<section class="panel"><h2>Suggested follow-ups</h2>
-      ${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${batch().completed.length ? 'Every tested topic is on track.' : 'Suggestions appear after test results are available.'}</p>`}</section></div>`;
+    return `${header('Progress')}<div class="grid">${topicResults(batch())}<section class="panel"><h2>Suggested follow-ups</h2>
+      ${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${batch().completed.length ? 'Every tested topic is on track.' : 'Suggestions appear after test results are available.'}</p>`}</section></div>
+      ${repeatedTopics(batch())}`;
   }
 
   function batchRoster(group, index) {
@@ -1205,6 +1335,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'seat-give': memberAction(giveSeat),
     'student-delete': memberAction(deleteStudent),
     schedule: () => schedule(),
+    'topic-history': (index, button) => showTopicHistory(syllabusTopics[index], button.dataset),
+    'go-progress': () => show('progress'),
     'schedule-topic': index => schedule({ topic: syllabusTopics[index] }),
     'follow-up': index => schedule(followUpOptions()[index]),
     'create-batch': () => editBatch(),
@@ -1247,6 +1379,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       const repeat = screen.querySelector(`[data-page="${button.dataset.page}"]:enabled`);
       (repeat ?? screen.querySelector('[data-page]:enabled'))?.focus();
     }
+    if (button.dataset.historyFilter) changeHistory({ filter: button.dataset.historyFilter }, `[data-history-filter="${button.dataset.historyFilter}"]`);
     if (button.dataset.seatTab) changeSeats({ tab: button.dataset.seatTab }, `[data-seat-tab="${button.dataset.seatTab}"]`);
     if (button.dataset.seatPage) changeSeats({ page: Number(button.dataset.seatPage) }, `[data-seat-page="${Number(button.dataset.seatPage) + (button.textContent === 'Next' ? 1 : -1)}"]:enabled`);
     if (button.dataset.chartPage) {
@@ -1264,6 +1397,10 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   window.addEventListener('resize', () => menu.hidePopover());
   picker.addEventListener('change', () => selectBatch(picker.value, ['students', 'tests', 'progress'].includes(state.view) ? state.view : 'overview'));
   screen.addEventListener('change', event => {
+    if (event.target.matches('[data-history-base], [data-history-sort]')) {
+      const key = event.target.matches('[data-history-base]') ? 'base' : 'sort';
+      return changeHistory({ [key]: event.target.value }, `[data-history-${key}]`);
+    }
     if (event.target.matches('[data-seat-batch]')) return changeSeats({ batch: event.target.value });
     if (event.target.matches('[data-seat-size]')) {
       state.pageSize = Number(event.target.value);

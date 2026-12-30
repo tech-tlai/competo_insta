@@ -968,7 +968,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
 
   function editParent(group, parent) {
     openDialog('Edit parent', `<label>Name<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(parent.name)}"></label>
-      <label>Email or phone (optional)<input name="contact" type="text" maxlength="80" autocomplete="off" value="${esc(parent.contact ?? '')}"></label>`, 'Save changes', data => {
+      <label>Email (optional)<input name="contact" type="email" maxlength="80" autocomplete="off" value="${esc(parent.contact ?? '')}"></label>`, 'Save changes', data => {
       Object.assign(parent, { name: data.get('name').trim(), contact: data.get('contact').trim() });
       rosterChanged(`${parent.name} saved.`);
     }, { validate: data => data.get('name').trim() ? '' : 'Enter a name.' });
@@ -987,7 +987,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
     const taken = name => Object.values(batches).some(other => other.roster.some(row => row !== student && sameName(row.name, name))
       || other.completed.some(exam => exam.results.some(row => row.student !== student.name && sameName(row.student, name))));
     openDialog('Edit student', `<label>Name<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(student.name)}"></label>
-      <label>Email or phone (optional)<input name="contact" type="text" maxlength="80" autocomplete="off" value="${esc(student.contact ?? '')}"></label>`, 'Save changes', data => {
+      <label>Email (optional)<input name="contact" type="email" maxlength="80" autocomplete="off" value="${esc(student.contact ?? '')}"></label>`, 'Save changes', data => {
       const name = data.get('name').trim();
       const old = student.name;
       Object.assign(student, { name, contact: data.get('contact').trim() });
@@ -1313,7 +1313,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
     button.addEventListener('click', confirm);
     form.addEventListener('submit', event => event.preventDefault());
     form.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && event.target.matches('input[type="text"], input:not([type]), input[type="number"]')) {
+      if (event.key === 'Enter' && event.target.matches('input[type="text"], input:not([type]), input[type="email"], input[type="number"]')) {
         event.preventDefault();
         confirm();
       }
@@ -1342,7 +1342,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
   function invite(group = batch(), parents = false) {
     const person = parents ? 'parent' : 'student';
     openDialog(`Invite a ${person}`, `<p class="muted">Invite to ${esc(group.name)}. ${parents ? 'They join as a parent, so they won’t receive tests or need a seat. They’re linked to a student only after the student confirms.' : 'Existing students can accept with their Competo account. New students can register from the invitation.'}</p>
-      <label>${parents ? 'Parent' : 'Student'} email or phone<input name="contact" required maxlength="80" autocomplete="off" placeholder="${person}@example.com"></label>`, 'Send invitation', data => {
+      <label>${parents ? 'Parent' : 'Student'} email<input name="contact" type="email" required maxlength="80" autocomplete="off" placeholder="${person}@example.com"></label>`, 'Send invitation', data => {
       const contact = data.get('contact').trim();
       if (parents) group.parents.unshift({ name: contact, contact, status: 'Invited', children: [] });
       else group.roster.unshift({ name: contact, contact, status: 'Invited' });
@@ -1352,7 +1352,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
       show('students', message);
     }, { validate: data => {
       const contact = data.get('contact').trim();
-      if (!contact) return 'Enter an email or phone number.';
+      if (!contact) return 'Enter an email address.';
       const same = row => sameName(row.name, contact) || sameName(row.contact ?? '', contact);
       if (group.parents.some(same)) return 'This person is already in this batch as a parent.';
       const existing = Object.values(batches).find(other => other.roster.some(same));

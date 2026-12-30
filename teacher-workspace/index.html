@@ -39,7 +39,7 @@ nav button[aria-current]{background:var(--blue-fill);color:#fff;font-weight:650}
 main{padding-bottom:48px}
 [data-screen]>*{margin-inline:clamp(16px,2.6vw,36px);max-width:1240px}
 [data-screen]>*+*{margin-top:20px}
-.notice{display:flex;gap:10px;align-items:center;margin:16px clamp(16px,2.6vw,36px) 0;padding:12px 16px;border-radius:10px;background:var(--green-tint);color:var(--green-ink);font-weight:600}
+.notice{position:sticky;top:80px;z-index:4;max-width:1240px;display:flex;gap:10px;align-items:center;margin:16px clamp(16px,2.6vw,36px) 0;padding:12px 16px;border-radius:10px;background:var(--green-tint);color:var(--green-ink);font-weight:600}
 /* hero and page heads share the dotted ground of competo.in */
 [data-screen]>.section-head{max-width:none;margin:0;padding:30px clamp(16px,2.6vw,36px) 26px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 20px;background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/20px 20px,var(--surface);border-bottom:1px solid var(--line)}
 .section-head p{margin-top:8px;color:var(--quiet);font-size:16px}
@@ -131,9 +131,14 @@ nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}nav p,.sample{display:no
 nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:0;font-size:12px}nav button[aria-current]{background:var(--tint);color:var(--blue)}
 .panel{padding:18px 16px}.kpis>div{padding:14px 16px}.kpis .big{font-size:28px}}
 @media(max-width:900px){.scores>.cols{display:block;padding:0 0 8px!important}.scores>.cols>span:not(.key){display:none}.scores>li,.scores.four>li{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;padding:10px 0}.scores .track{grid-row:2;grid-column:1/-1;margin-bottom:6px}.scores .avg{display:none}}
-@media(max-width:460px){.person .pill{display:none}.person>.pill{display:inline-flex}[data-search]{width:100%}.form-grid{grid-template-columns:minmax(0,1fr)}.kpis.three>div{padding:14px 10px}}
+@media(max-width:460px){.person .pill:has(+b){display:none}.seg{display:flex;overflow-x:auto}.seg button{flex:1 0 auto;padding:0 10px;font-size:14px}[data-search]{width:100%}.form-grid{grid-template-columns:minmax(0,1fr)}.kpis.three>div{padding:14px 10px}}
 .grid:has(>.panel>[data-test-setup]){align-items:start}
 .cards{align-items:start}.roster{margin-top:18px;border-top:1px solid var(--line)}.roster .list{max-height:420px;margin:0 0 10px;overflow-y:auto;overscroll-behavior:contain}.roster .list>li{padding:9px 12px 9px 0}.roster .list>li:first-child{border:0}.pager .pick{margin-left:0}
+.more{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-right:-10px;border:0;border-radius:8px;background:none;color:var(--quiet)}.more:hover{background:var(--tint);color:var(--blue)}
+.menu{position:fixed;inset:auto;margin:0;width:max-content;max-width:calc(100vw - 16px);padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 8px 28px #0f1c4a2e}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:550;text-align:left}.menu button:hover:enabled{background:var(--tint)}.menu .danger{color:var(--error)}
+.primary.danger,.primary.danger:hover:enabled{background:#b42323;border-color:#b42323;color:#fff}
+.person>.id:last-child{flex:none;gap:10px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
@@ -148,6 +153,12 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 <symbol id="i-chart-no-axes-column-increasing" viewBox="0 0 24 24"><line x1="12" x2="12" y1="20" y2="10" /> <line x1="18" x2="18" y1="20" y2="4" /> <line x1="6" x2="6" y1="20" y2="16" /></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /> <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /> <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></symbol>
 <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /></symbol>
+<symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+<symbol id="i-arrow-right-left" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4" /> <path d="M20 7H4" /> <path d="m8 21-4-4 4-4" /> <path d="M4 17h16" /></symbol>
+<symbol id="i-circle-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="10" x2="10" y1="15" y2="9" /> <line x1="14" x2="14" y1="15" y2="9" /></symbol>
+<symbol id="i-circle-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <polygon points="10 8 16 12 10 16 10 8" /></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol>
 </svg>
 <div id="competo-teaching">
 <header class="topbar"><img class="wordmark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABRCAIAAADn1AyJAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFT2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA5LTI1PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhXTEdWWGpMdyZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBR2l2OTgzMDRvJnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0JBR2l2OEFRaGI0JnF1b3Q7fTwvQXR0cmliOkRhdGE+CiAgICAgPEF0dHJpYjpFeHRJZD42M2ExNGU3Yy00OWU5LTRiYjQtYWUyMC1iYzAzZmIyZTk4MGI8L0F0dHJpYjpFeHRJZD4KICAgICA8QXR0cmliOkZiSWQ+NTI1MjY1OTE0MTc5NTgwPC9BdHRyaWI6RmJJZD4KICAgICA8QXR0cmliOlRvdWNoVHlwZT4yPC9BdHRyaWI6VG91Y2hUeXBlPgogICAgPC9yZGY6bGk+CiAgIDwvcmRmOlNlcT4KICA8L0F0dHJpYjpBZHM+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4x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" alt="Competo"><span class="workspace">Teaching</span>
@@ -163,6 +174,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 <button type="button" data-view="licenses"><svg class="i" aria-hidden="true"><use href="#i-ticket"/></svg>Licenses</button>
 </nav><p class="sample">Sample data</p></aside>
 <main><div class="notice" role="status" hidden></div><div data-screen></div></main></div>
+<div class="menu" popover aria-label="Manage student"></div>
 <dialog aria-labelledby="ct-dialog-title"></dialog>
 </div>
 <script>
@@ -173,6 +185,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   const notice = root.querySelector('.notice');
   const dialog = root.querySelector('dialog');
   const nav = root.querySelector('nav');
+  const menu = root.querySelector('.menu');
   const names = ['Aarav Menon', 'Ananya Nair', 'Diya Joseph', 'Ishan Mathew', 'Meera Pillai', 'Neha Varghese', 'Rohan Nair', 'Sana Thomas', 'Arjun Raj', 'Isha Kumar', 'Dev Menon', 'Maya Joseph', 'Nikhil Das', 'Riya Paul', 'Aditya Nair', 'Tara Raj', 'Neil George', 'Sara Mathew', 'Rishi Kumar', 'Avni Das'];
   const eveningNames = ['Anika Jose', 'Evan Thomas', 'Kabir Das', 'Mira George', 'Rahul Kiran', 'Zara Nair', 'Abel Mathew', 'Naina Paul', 'Krish Raj', 'Anushka Das'];
   const joined = (list, existing) => list.map((name, index) => ({ id: name, name, status: 'Joined', personalPlan: index < existing }));
@@ -371,7 +384,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   function attention(group) {
     const latest = newestFirst(group.completed)[0];
-    const missed = latest ? latest.results.filter(result => result.marks === null) : [];
+    const missed = latest ? latest.results.filter(result => result.marks === null && enrolled(group).some(student => student.name === result.student)) : [];
     const items = followUpItems() + (missed.length ? `<li><h3>${plural(missed.length, 'student')} missed the latest test</h3><div class="chips">${missed.map(({ student }) => `<button type="button" data-action="student-result" data-source="dashboard" data-student="${esc(student)}">${esc(student)}</button>`).join('')}</div></li>` : '');
     return `<section class="panel"><h2>Needs your attention</h2>${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${latest ? 'Nothing to follow up. Every topic is on track.' : 'Topics and students to follow up appear here after the first test.'}</p>`}</section>`;
   }
@@ -502,7 +515,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   function showStudentResult(student, sourceExam, source) {
     const exams = batch().completed;
     const { average, assigned, submitted } = examStats(exams, student);
-    const backButton = source === 'batches' ? back('Back to batches', 'go-manage')
+    const backButton = source === 'edit' ? back('Back to edit batch', 'edit-batch', groupIndex(batch()))
+      : source === 'batches' ? back('Back to batches', 'go-manage')
       : source === 'dashboard' ? back('Back to overview', 'go-overview')
       : sourceExam === undefined ? back('Back to students', 'go-students')
       : back('Back to test results', 'exam-results', Number(sourceExam));
@@ -517,11 +531,138 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       }).join('')}</ul>` : '<p class="empty">Results appear after the first completed test.</p>'}</section>`, backButton);
   }
 
+  // ---- managing a student ----
+  const groupAt = index => Object.values(batches)[index];
+  const groupIndex = group => Object.values(batches).indexOf(group);
+  const menuButton = (group, student) => `<button type="button" class="more" data-action="student-menu" data-index="${groupIndex(group)}" data-member="${group.roster.indexOf(student)}" aria-label="${esc(`Manage ${student.name}`)}">${icon('ellipsis-vertical')}</button>`;
+  const statusPill = student => student.status === 'Suspended' ? '<span class="pill down">Suspended</span>' : '<span class="pill">Invited</span>';
+
+  // One row for the Batches page and the Edit batch page.
+  function memberRows(group, source) {
+    return group.roster.map(student => {
+      const { name, status } = student;
+      const { average } = examStats(group.completed, name);
+      return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(name))}</span>${status === 'Invited' ? `<h3>${esc(name)}</h3>` : studentLink(name, undefined, source).replace('data-action', `data-index="${groupIndex(group)}" data-action`)}</div>
+        <span class="id">${status === 'Joined' ? `<b class="num">${percentage(average)}</b>` : statusPill(student)}${menuButton(group, student)}</span></li>`;
+    }).join('');
+  }
+
+  function editRoster(group) {
+    return `<div class="panel-head"><div><h2>Students</h2><p class="muted small">${plural(enrolled(group).length, 'student')} joined, ${group.roster.length} in total</p></div><button type="button" class="action" data-action="invite-to" data-index="${groupIndex(group)}">${icon('user-plus')}Invite students</button></div>
+      ${group.roster.length ? `<ul class="list">${memberRows(group, 'edit')}</ul>` : '<p class="empty">No students in this batch yet.</p>'}`;
+  }
+
+  // Redraw after a roster change without losing scroll position or unsaved batch details.
+  function rosterChanged(message) {
+    const editing = screen.querySelector('[data-batch-roster]');
+    if (editing) editing.innerHTML = editRoster(groupAt(Number(editing.dataset.batchRoster)));
+    else {
+      if (state.rosterFilter !== 'All' && !count('status', state.rosterFilter)) state.rosterFilter = 'All';
+      const matching = batch().roster.filter(student => state.rosterFilter === 'All' || student.status === state.rosterFilter).length;
+      state.page = state.pageSize ? Math.min(state.page, Math.max(0, Math.ceil(matching / state.pageSize) - 1)) : 0;
+      render();
+    }
+    notice.textContent = message;
+    notice.hidden = false;
+  }
+
+  let menuAnchor = null;
+  function openStudentMenu(index, button) {
+    const group = groupAt(index);
+    const student = group.roster[Number(button.dataset.member)];
+    const canTransfer = activeBatches().some(([, other]) => other !== group);
+    const item = (label, key, name, extra = '') => `<button type="button" data-action="${key}" data-index="${index}" data-member="${button.dataset.member}" ${extra}>${icon(name)}${label}</button>`;
+    menu.innerHTML = `${item('Edit', 'student-edit', 'pencil')}
+      ${item(canTransfer ? 'Transfer to another batch' : 'Transfer (no other batch)', 'student-transfer', 'arrow-right-left', canTransfer ? '' : 'disabled')}
+      ${student.status === 'Joined' ? item('Suspend', 'student-suspend', 'circle-pause') : student.status === 'Suspended' ? item('Reactivate', 'student-reactivate', 'circle-play') : ''}
+      ${item(student.status === 'Invited' ? 'Cancel invitation' : 'Delete from batch', 'student-delete', 'trash-2', 'class="danger"')}`;
+    menu.showPopover();
+    const at = button.getBoundingClientRect();
+    menuAnchor = { button, top: at.top };
+    const below = at.bottom + 4 + menu.offsetHeight < window.innerHeight;
+    menu.style.left = `${Math.max(8, at.right - menu.offsetWidth)}px`;
+    menu.style.top = `${Math.max(8, below ? at.bottom + 4 : at.top - 4 - menu.offsetHeight)}px`;
+    menu.querySelector('button').focus({ preventScroll: true });
+  }
+
+  const sameName = (left, right) => left.trim().toLowerCase() === right.trim().toLowerCase();
+  const memberAction = run => (index, button) => {
+    menu.hidePopover();
+    const group = groupAt(index);
+    run(group, group.roster[Number(button.dataset.member)]);
+  };
+
+  function editStudent(group, student) {
+    const taken = name => Object.values(batches).some(other => other.roster.some(row => row !== student && sameName(row.name, name))
+      || other.completed.some(exam => exam.results.some(row => row.student !== student.name && sameName(row.student, name))));
+    openDialog('Edit student', `<label>Name<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(student.name)}"></label>
+      <label>Email or phone (optional)<input name="contact" type="text" maxlength="80" autocomplete="off" value="${esc(student.contact ?? '')}"></label>`, 'Save changes', data => {
+      const name = data.get('name').trim();
+      const old = student.name;
+      Object.assign(student, { name, contact: data.get('contact').trim() });
+      // Marks and test recipients are stored by name, so they follow the new one.
+      for (const other of Object.values(batches)) {
+        other.completed.forEach(exam => exam.results.forEach(row => { if (row.student === old) row.student = name; }));
+        other.tests.forEach(test => { if (test.recipients) test.recipients = test.recipients.map(recipient => recipient === old ? name : recipient); });
+      }
+      rosterChanged(`${name} saved.`);
+    }, { validate: data => !data.get('name').trim() ? 'Enter a name.' : taken(data.get('name')) ? 'Another student already has this name.' : '' });
+  }
+
+  function leaveTests(group, student) {
+    group.tests.forEach(test => { if (test.recipients) test.recipients = test.recipients.filter(name => name !== student.name); });
+  }
+
+  function transferStudent(group, student) {
+    const targets = activeBatches().filter(([, other]) => other !== group);
+    const sameExam = (left, right) => left.topic === right.topic && left.date === right.date;
+    openDialog('Transfer student', `<p>Move <strong>${esc(student.name)}</strong> from ${esc(group.name)}.</p>
+      <label>New batch<select name="batch">${targets.map(([key, other]) => `<option value="${key}">${esc(other.name)}</option>`).join('')}</select></label>
+      <p class="muted small">${student.status === 'Invited' ? 'The invitation moves to the new batch.' : 'Marks from tests both batches took move too, so both batch averages may change. Marks from other tests stay in this batch’s records. A sponsored seat moves with the student.'}</p>`, 'Transfer student', data => {
+      const target = batches[data.get('batch')];
+      group.completed.forEach(exam => {
+        const shared = target.completed.find(other => sameExam(other, exam));
+        const row = exam.results.find(result => result.student === student.name);
+        if (!shared || !row) return;
+        exam.results = exam.results.filter(result => result !== row);
+        if (!shared.results.some(result => result.student === student.name)) shared.results.push(row);
+      });
+      leaveTests(group, student);
+      group.roster.splice(group.roster.indexOf(student), 1);
+      target.roster.push(student);
+      rosterChanged(`${student.name} moved to ${target.name}.`);
+    });
+  }
+
+  function suspendStudent(group, student) {
+    openDialog('Suspend student', `<p>Suspend <strong>${esc(student.name)}</strong> in ${esc(group.name)}?</p>
+      <p class="muted small">They won’t receive tests until you reactivate them. Their marks and any sponsored seat are kept.</p>`, 'Suspend student', () => {
+      student.status = 'Suspended';
+      rosterChanged(`${student.name} suspended.`);
+    });
+  }
+
+  function reactivateStudent(group, student) {
+    student.status = 'Joined';
+    rosterChanged(`${student.name} reactivated.`);
+  }
+
+  function deleteStudent(group, student) {
+    const invited = student.status === 'Invited';
+    openDialog(invited ? 'Cancel invitation' : 'Delete student', `<p>${invited ? 'Cancel the invitation for' : 'Delete'} <strong>${esc(student.name)}</strong> ${invited ? 'to' : 'from'} ${esc(group.name)}?</p>
+      ${invited ? '' : '<p class="muted small">This can’t be undone. A sponsored seat returns to your shared pool. Past marks stay in this batch’s test results. To pause access instead, suspend the student.</p>'}`, invited ? 'Cancel invitation' : 'Delete student', () => {
+      leaveTests(group, student);
+      group.roster.splice(group.roster.indexOf(student), 1);
+      license.assigned.delete(student.id);
+      rosterChanged(invited ? `Invitation for ${student.name} cancelled.` : `${student.name} deleted from ${group.name}.`);
+    }, { danger: true });
+  }
+
   // ---- batch pages ----
   function students() {
     return `${header('Students', action(`${icon('user-plus')}Invite students`, 'invite', 'primary'))}
       <section class="panel" aria-label="Batch roster"><div class="panel-head">
-        <div class="seg" role="group" aria-label="Filter by invitation status">${['All', 'Joined', 'Invited'].map(filter => `<button type="button" data-filter="${filter}" aria-pressed="${state.rosterFilter === filter}">${filter} ${filter === 'All' ? batch().roster.length : count('status', filter)}</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="Filter by invitation status">${['All', 'Joined', 'Invited', ...(count('status', 'Suspended') ? ['Suspended'] : [])].map(filter => `<button type="button" data-filter="${filter}" aria-pressed="${state.rosterFilter === filter}">${filter} ${filter === 'All' ? batch().roster.length : count('status', filter)}</button>`).join('')}</div>
         <input type="search" id="ct-search" data-search placeholder="Find a student" aria-label="Find a student" value="${esc(state.search)}"></div>
       <div data-roster>${rosterList()}</div></section>`;
   }
@@ -533,11 +674,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const start = state.page * size;
     if (!roster.length) return `<p class="empty">${term ? 'No student matches that name.' : 'No students in this view.'}</p>`;
     return `<ul class="list">${roster.slice(start, start + size).map(student => {
-      const joinedStudent = student.status === 'Joined';
+      const known = student.status !== 'Invited';
       const { average, assigned, submitted } = examStats(batch().completed, student.name);
-      return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student.name))}</span><div>${joinedStudent ? studentLink(student.name) : `<h3>${esc(student.name)}</h3>`}
-        <p class="muted small">${joinedStudent ? `${accessLabel(student)}${assigned ? ` · ${submitted} of ${assigned} tests submitted` : ''}` : 'Waiting to accept the invitation'}</p></div></div>
-        ${joinedStudent ? (average === null ? '<span class="muted">No scores yet</span>' : `<span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span>`) : '<span class="pill">Invited</span>'}</li>`;
+      return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student.name))}</span><div>${known ? studentLink(student.name) : `<h3>${esc(student.name)}</h3>`}
+        <p class="muted small">${known ? `${student.contact ? `${esc(student.contact)} · ` : ''}${accessLabel(student)}${assigned ? ` · ${submitted} of ${assigned} tests submitted` : ''}` : 'Waiting to accept the invitation'}</p></div></div>
+        <span class="id">${student.status !== 'Joined' ? statusPill(student) : average === null ? '<span class="muted">No scores yet</span>' : `<span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b>`}${menuButton(batch(), student)}</span></li>`;
     }).join('')}</ul><div class="pager"><label class="pick">Students per page <select id="ct-page-size" data-page-size>${pageSizes.map(value => `<option value="${value}" ${value === state.pageSize ? 'selected' : ''}>${value || 'All'}</option>`).join('')}</select></label>
       <div class="actions"><span class="small muted" aria-live="polite">${start + 1}–${Math.min(start + size, roster.length)} of ${roster.length}</span>${roster.length > size ? `<button type="button" class="action" data-page="-1" ${state.page === 0 ? 'disabled' : ''}>Previous</button><button type="button" class="action" data-page="1" ${start + size >= roster.length ? 'disabled' : ''}>Next</button>` : ''}</div></div>`;
   }
@@ -558,11 +699,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   function batchRoster(group, index) {
     if (!group.roster.length) return `<div class="roster"><p class="empty">No students in this batch yet.</p>${link('Add students', 'batch-students', index)}</div>`;
-    return `<div class="roster"><ul class="list" tabindex="0" aria-label="${esc(`Students in ${group.name}`)}">${group.roster.map(({ name, status }) => {
-      const { average } = examStats(group.completed, name);
-      return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(name))}</span>${status === 'Joined' ? studentLink(name, undefined, 'batches').replace('data-action', `data-index="${index}" data-action`) : `<h3>${esc(name)}</h3>`}</div>
-        ${status === 'Joined' ? `<b class="num">${percentage(average)}</b>` : '<span class="pill">Invited</span>'}</li>`;
-    }).join('')}</ul>${link('Open in Students', 'batch-students', index)}</div>`;
+    return `<div class="roster"><ul class="list" tabindex="0" aria-label="${esc(`Students in ${group.name}`)}">${memberRows(group, 'batches')}</ul>${link('Open in Students', 'batch-students', index)}</div>`;
   }
 
   function manage() {
@@ -590,7 +727,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         const own = all.filter(student => student.personalPlan).length;
         const sponsored = all.filter(student => license.assigned.has(student.id) && !student.personalPlan).length;
         return `<li><div class="row-head"><h3>${esc(group.name)}</h3><b class="num">${own + sponsored} of ${all.length} have access</b></div>${track(all.length ? 100 * (own + sponsored) / all.length : 0)}
-          <p class="muted small panel-copy">${plural(sponsored, 'sponsored seat')} · ${plural(own, 'existing plan')} · ${eligibleForSeat(group).length} waiting</p></li>`;
+          <p class="muted small panel-copy">${plural(sponsored, 'sponsored seat')} · ${plural(own, 'existing plan')} · ${eligibleForSeat(group).length} waiting${group.roster.some(student => student.status === 'Suspended') ? ` · ${group.roster.filter(student => student.status === 'Suspended').length} suspended` : ''}</p></li>`;
       }).join('')}</ul>${activeBatches().length ? '' : '<p class="empty">Create a batch and invite students to assign seats.</p>'}</section>
       <section class="cta"><div><h2>Need more seats?</h2><p>Add seats to the shared pool, then assign them in any batch.</p></div>${action('Buy bulk licenses', 'buy-seats')}</section>`;
   }
@@ -650,13 +787,18 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     });
   }
 
-  function openDialog(title, fields, submitLabel, onSubmit) {
+  function openDialog(title, fields, submitLabel, onSubmit, { validate, danger } = {}) {
     dialog.innerHTML = `<div class="panel-head"><h2 id="ct-dialog-title">${title}</h2><button type="button" class="link-button" data-close>Close</button></div>
-      ${onSubmit ? `<form class="fields">${fields}<div class="actions"><button type="button" class="action primary" data-confirm>${submitLabel}</button></div></form>` : fields}`;
+      ${onSubmit ? `<form class="fields">${fields}<p class="form-error" role="alert" data-dialog-error hidden></p><div class="actions"><button type="button" class="action primary${danger ? ' danger' : ''}" data-confirm>${submitLabel}</button></div></form>` : fields}`;
     dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
     if (onSubmit) {
       const form = dialog.querySelector('form');
       bindConfirmation(form, form.querySelector('[data-confirm]'), data => {
+        const problem = validate?.(data);
+        if (problem) {
+          Object.assign(form.querySelector('[data-dialog-error]'), { textContent: problem, hidden: false });
+          return;
+        }
         dialog.close();
         onSubmit(data);
       });
@@ -664,17 +806,20 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     dialog.showModal();
   }
 
-  function invite() {
-    openDialog('Invite a student', `<p class="muted">Existing students can accept with their Competo account. New students can register from the invitation.</p>
+  function invite(group = batch()) {
+    openDialog('Invite a student', `<p class="muted">Invite to ${esc(group.name)}. Existing students can accept with their Competo account. New students can register from the invitation.</p>
       <label>Student email or phone<input name="contact" required maxlength="80" autocomplete="off" placeholder="student@example.com"></label>`, 'Send invitation', data => {
       const contact = data.get('contact').trim();
-      if (!contact) return show('students', 'Enter a student email or phone number.');
-      if (batch().roster.some(student => student.name.toLowerCase() === contact.toLowerCase())) return show('students', 'This student is already on the roster.');
-      batch().roster.unshift({ name: contact, status: 'Invited' });
-      state.rosterFilter = 'Invited';
-      state.page = 0;
+      group.roster.unshift({ name: contact, contact, status: 'Invited' });
+      if (screen.querySelector('[data-batch-roster]')) return rosterChanged('Invitation added to the roster.');
+      Object.assign(state, { rosterFilter: 'Invited', page: 0, search: '' });
       show('students', 'Invitation added to the roster.');
-    });
+    }, { validate: data => {
+      const contact = data.get('contact').trim();
+      if (!contact) return 'Enter an email or phone number.';
+      const existing = Object.values(batches).find(other => other.roster.some(student => sameName(student.name, contact) || sameName(student.contact ?? '', contact)));
+      return existing ? `This student is already in ${existing.name}.` : '';
+    } });
   }
 
   function studentChoices(students, preselected = new Set()) {
@@ -688,7 +833,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         <label>Batch name<input name="name" value="${esc(existing?.name ?? '')}" placeholder="Batch 3 – Weekend" maxlength="55" required></label>
         <label>Class time<input type="time" name="time" value="${existing?.time ?? '08:00'}" required></label></div>
         <p class="form-error" role="alert" data-batch-error hidden>Enter a batch name.</p>
-        <div class="actions"><button type="button" class="action primary" data-save-batch>${existing ? 'Save changes' : 'Create batch'}</button></div></form></section>`);
+        <div class="actions"><button type="button" class="action primary" data-save-batch>${existing ? 'Save changes' : 'Create batch'}</button></div></form></section>
+      ${existing ? `<section class="panel" data-batch-roster="${groupIndex(existing)}">${editRoster(existing)}</section>` : ''}`);
     const form = screen.querySelector('[data-batch-form]');
     const nameField = form.elements.namedItem('name');
     const error = form.querySelector('[data-batch-error]');
@@ -705,7 +851,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       }
       show('manage', existing ? 'Batch details saved.' : 'Batch created.');
     });
-    nameField.focus();
+    nameField.focus({ preventScroll: true });
   }
 
   function archiveBatch(key) {
@@ -930,7 +1076,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'exam-results': showExamResults,
     'student-results': showStudentResults,
     'student-result': (index, button) => {
-      if (button.dataset.source === 'batches') Object.assign(state, { batch: Object.keys(batches)[index], page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
+      if (['batches', 'edit'].includes(button.dataset.source)) Object.assign(state, { batch: Object.keys(batches)[index], page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
       showStudentResult(button.dataset.student, button.dataset.exam, button.dataset.source);
     },
     'toggle-roster': index => {
@@ -939,7 +1085,14 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       screen.querySelector(`[data-action="toggle-roster"][data-index="${index}"]`).focus({ preventScroll: true });
     },
     'batch-students': index => selectBatch(Object.keys(batches)[index], 'students'),
-    invite,
+    invite: () => invite(),
+    'invite-to': index => invite(groupAt(index)),
+    'student-menu': openStudentMenu,
+    'student-edit': memberAction(editStudent),
+    'student-transfer': memberAction(transferStudent),
+    'student-suspend': memberAction(suspendStudent),
+    'student-reactivate': memberAction(reactivateStudent),
+    'student-delete': memberAction(deleteStudent),
     schedule: () => schedule(),
     'follow-up': index => schedule(followUpOptions()[index]),
     'create-batch': () => editBatch(),
@@ -990,6 +1143,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     }
   });
 
+  // The menu is placed by its button, so close it when that button moves.
+  window.addEventListener('scroll', () => {
+    if (menuAnchor && Math.abs(menuAnchor.button.getBoundingClientRect().top - menuAnchor.top) > 4) menu.hidePopover();
+  }, { capture: true, passive: true });
+  window.addEventListener('resize', () => menu.hidePopover());
   picker.addEventListener('change', () => selectBatch(picker.value, ['students', 'tests', 'progress'].includes(state.view) ? state.view : 'overview'));
   screen.addEventListener('change', event => {
     if (event.target.matches('[data-page-size]')) {

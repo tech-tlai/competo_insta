@@ -143,6 +143,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 .seats>li{display:grid;grid-template-columns:minmax(190px,1.6fr) minmax(120px,1fr) minmax(110px,.8fr) minmax(80px,.6fr) 100px;align-items:center;gap:4px 16px;min-height:58px;padding:8px 0;border-top:1px solid var(--line)}
 .seats>.cols{min-height:32px;padding:0;border:0;font-size:13px;color:var(--quiet)}.seats .r{text-align:right}.on{display:none}
 @media(max-width:1080px){.seats>.cols{display:none}.seats>li{grid-template-columns:minmax(0,1fr) auto}.seats .on{display:inline}.seats>li>span:not(.r){grid-column:1;padding-left:48px;font-size:13px;color:var(--quiet)}.seats>li>.r{grid-row:1;grid-column:2}}
+.covered{margin-top:14px}.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 32px;margin-top:22px}
+.chapters li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line)}.chapters ul,.chapters p{margin-top:10px}.chapters .link-button{flex:none;min-height:44px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
@@ -240,8 +242,27 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'Elimination Method': [
       bankQuestion('Add x + y = 9 and x − y = 3. What is x?', ['3', '6', '9', '12'], 1),
       bankQuestion('Subtract x + y = 7 from x + 3y = 15. What is y?', ['2', '4', '7', '8'], 1)
+    ],
+    'Substitution Method': [
+      bankQuestion('If y = 2x and x + y = 12, what is x?', ['3', '4', '6', '8'], 1),
+      bankQuestion('If x = y + 3 and x + 2y = 12, what is y?', ['2', '5', '3', '6'], 2)
+    ],
+    'Completing the Square': [
+      bankQuestion('What must be added to x² + 8x to make a perfect square?', ['4', '8', '16', '64'], 2),
+      bankQuestion('What is x² − 6x + 11 in completed square form?', ['(x − 3)² + 2', '(x − 3)² + 11', '(x + 3)² + 2', '(x − 6)² + 2'], 0)
+    ],
+    'Geometric Progressions': [
+      bankQuestion('What is the fifth term of 2, 6, 18, …?', ['54', '108', '162', '486'], 2),
+      bankQuestion('Which of these is a geometric progression?', ['2, 4, 6, 8', '3, 6, 12, 24', '1, 4, 9, 16', '5, 10, 15, 20'], 1)
     ]
   };
+  // Sample syllabus. Every topic here has questions in the bank above.
+  const syllabus = [
+    { chapter: 'Pair of linear equations', topics: ['Linear Equations', 'Substitution Method', 'Elimination Method'] },
+    { chapter: 'Quadratic equations', topics: ['Quadratic Equations', 'Completing the Square', 'The Discriminant'] },
+    { chapter: 'Progressions', topics: ['Sequences and Series', 'Geometric Progressions', 'Sum of a Series'] }
+  ];
+  const syllabusTopics = syllabus.flatMap(({ topics }) => topics);
   const batches = {
     morning: {
       name: 'Batch 1 – Morning', time: '07:00',
@@ -463,6 +484,23 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     }).join('')}</ul>`;
   }
 
+  function topicsToAssess(group) {
+    const assessed = new Set(topicAverages(group.completed).filter(row => row.average !== null).map(row => row.topic));
+    const done = syllabusTopics.filter(topic => assessed.has(topic)).length;
+    const total = syllabusTopics.length;
+    const next = topic => group.tests.filter(test => test.kind === 'Topic test' && test.topic === topic).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+    return `<section class="panel"><div class="panel-head"><div><h2>Topics yet to be assessed</h2><p class="muted small">${done === total ? 'Every topic in the syllabus has been tested.' : `${plural(total - done, 'topic')} left in the syllabus`}</p></div>
+      <b class="num">${done} of ${total} assessed</b></div><div class="covered">${track(100 * done / total)}</div>
+      <div class="chapters">${syllabus.map(({ chapter, topics }) => {
+        const left = topics.filter(topic => !assessed.has(topic));
+        return `<div><div class="row-head"><h3>${esc(chapter)}</h3><span class="muted small">${topics.length - left.length} of ${topics.length} assessed</span></div>
+          ${left.length ? `<ul>${left.map(topic => {
+            const test = next(topic);
+            return `<li><span>${esc(topic)}</span>${test ? `<span class="pill">Scheduled ${dateLabel(test.date)}</span>` : `<button type="button" class="link-button" data-action="schedule-topic" data-index="${syllabusTopics.indexOf(topic)}" aria-label="${esc(`Schedule test on ${topic}`)}">Schedule test</button>`}</li>`;
+          }).join('')}</ul>` : '<p><span class="pill up">All assessed</span></p>'}</div>`;
+      }).join('')}</div></section>`;
+  }
+
   function overview() {
     const group = batch();
     const { average, submitted, assigned } = examStats(group.completed);
@@ -480,6 +518,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         ['Next test', next ? dateLabel(next.date) : '—', next ? `${link(esc(next.topic || next.title), 'go-tests')} at ${timeLabel(next.time)}` : 'Nothing scheduled']
       ])}
       <div class="grid">${examTimeline(group.completed)}${attention(group)}</div>
+      ${topicsToAssess(group)}
       ${studentScoreCharts(group)}
       <div class="grid even">${topicResults(group.completed)}${batchComparison()}</div>`;
   }
@@ -1011,8 +1050,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         <label>Start time<input type="time" name="time" value="${group.time}" required></label>
         <label>Duration in minutes<input type="number" name="duration" min="5" max="360" value="45" required></label>
         <label>Release results<select name="release"><option>After the test</option><option>Manually</option></select></label>
-        <label class="span-form">Send to<select name="audience"><option>Whole batch</option><option ${followUp ? 'selected' : ''}>Selected students</option></select></label>
-        <fieldset class="student-picker span-form" data-student-picker ${followUp ? '' : 'disabled hidden'}><legend>Select students</legend>
+        <label class="span-form">Send to<select name="audience"><option>Whole batch</option><option ${followUp?.recipients ? 'selected' : ''}>Selected students</option></select></label>
+        <fieldset class="student-picker span-form" data-student-picker ${followUp?.recipients ? '' : 'disabled hidden'}><legend>Select students</legend>
           <p class="muted small" data-recipient-count aria-live="polite"></p><div class="choice-list">${students.length ? studentChoices(students, new Set(followUp?.recipients)) : '<p class="muted small">Invite students to this batch and have them join to select individual recipients.</p>'}</div>
         </fieldset>
       </form></section>
@@ -1166,6 +1205,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'seat-give': memberAction(giveSeat),
     'student-delete': memberAction(deleteStudent),
     schedule: () => schedule(),
+    'schedule-topic': index => schedule({ topic: syllabusTopics[index] }),
     'follow-up': index => schedule(followUpOptions()[index]),
     'create-batch': () => editBatch(),
     'edit-batch': index => editBatch(Object.keys(batches)[index]),

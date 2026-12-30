@@ -420,6 +420,11 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
       .filter(point => point.average !== null).sort((left, right) => left.date.localeCompare(right.date));
   }
 
+  // Marks belong to the student. After a transfer, a test the new batch never took is kept
+  // with "from", so it counts for the student and the average but not as a test of the batch.
+  const ownTests = group => group.completed.filter(exam => !exam.from);
+  const batchAverageOn = exam => examStats([exam.from ? exam.from.exam : exam]).average;
+
   // ---- shared pieces ----
   const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const back = (label, key, index = 0) => `<button type="button" class="back" data-action="${key}" data-index="${index}">${icon('arrow-left')}${label}</button>`;
@@ -449,7 +454,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
     if (!plot || !plot.clientWidth || plot.dataset.width === String(plot.clientWidth)) return;
     const exams = batch().completed;
     const all = exams.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
-      .filter(point => point.average !== null).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
+      .filter(point => point.average !== null && !point.exam.from).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
     const width = plot.clientWidth;
     const points = all.slice(-Math.max(2, Math.floor((width - 42) / 50)));
     screen.querySelector('[data-timeline-note]').textContent = `${points.length < all.length ? `Latest ${points.length} of ${all.length} tests. ` : ''}Select a test to see every student’s marks`;
@@ -479,10 +484,10 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
 
   // ---- tests repeated on one topic ----
   // Oldest first, only tests that somebody submitted.
-  const topicTests = (group, topic) => group.completed.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
-    .filter(test => test.exam.topic === topic && test.average !== null).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
-  const latestByTopic = group => [...new Set(group.completed.map(exam => exam.topic))]
-    .map(topic => ({ topic, tests: topicTests(group, topic) })).filter(row => row.tests.length)
+  const topicTests = (group, topic, moved = false) => group.completed.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
+    .filter(test => test.exam.topic === topic && test.average !== null && (moved || !test.exam.from)).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
+  const latestByTopic = (group, moved = false) => [...new Set(group.completed.map(exam => exam.topic))]
+    .map(topic => ({ topic, tests: topicTests(group, topic, moved) })).filter(row => row.tests.length)
     .map(row => ({ ...row, average: row.tests.at(-1).average }));
   const studentScore = (exam, name) => {
     const result = exam.results.find(row => row.student === name);
@@ -575,14 +580,14 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
   }
 
   function attention(group) {
-    const latest = newestFirst(group.completed)[0];
+    const latest = newestFirst(ownTests(group))[0];
     const missed = latest ? latest.results.filter(result => result.marks === null && enrolled(group).some(student => student.name === result.student)) : [];
     const items = followUpItems() + (missed.length ? `<li><h3>${plural(missed.length, 'student')} missed the latest test</h3><div class="chips">${missed.map(({ student }) => `<button type="button" data-action="student-result" data-source="dashboard" data-student="${esc(student)}">${esc(student)}</button>`).join('')}</div></li>` : '');
     return `<section class="panel"><h2>Needs your attention</h2>${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${latest ? 'Nothing to follow up. Every topic is on track.' : 'Topics and students to follow up appear here after the first test.'}</p>`}</section>`;
   }
 
   function studentRows(group) {
-    const [latest, previous] = newestFirst(group.completed);
+    const [latest, previous] = newestFirst(ownTests(group));
     return enrolled(group).map(({ name }) => {
       const now = latest ? examStats([latest], name) : { average: null, assigned: 0 };
       const before = previous ? examStats([previous], name).average : null;
@@ -598,7 +603,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
   };
 
   function studentScoreCharts(group) {
-    const latest = newestFirst(group.completed)[0];
+    const latest = newestFirst(ownTests(group))[0];
     const rows = studentRows(group).sort(sorts[state.sort][1]);
     if (!latest || !rows.length) return '<section class="panel"><h2>Student performance</h2><p class="empty">Student scores appear after the first completed test.</p></section>';
     const start = state.chartPage * chartPageSize;
@@ -635,8 +640,9 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
   }
 
   function examRows(exams) {
-    if (!exams.length) return '<p class="empty">Results appear here after a test is completed.</p>';
+    if (!exams.some(exam => !exam.from)) return '<p class="empty">Results appear here after a test is completed.</p>';
     return `<ul class="list">${exams.map((exam, index) => {
+      if (exam.from) return '';
       const { average, assigned, submitted } = examStats([exam]);
       return `<li class="row-head"><div class="id">${dateBox(exam.date)}<div>${link(esc(examName(exam)), 'exam-results', index)}<p class="muted small">${submitted} of ${assigned} submitted</p></div></div>
         <span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span></li>`;
@@ -644,7 +650,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
   }
 
   function topicsToAssess(group) {
-    const assessed = new Set(topicAverages(group.completed).filter(row => row.average !== null).map(row => row.topic));
+    const assessed = new Set(topicAverages(ownTests(group)).filter(row => row.average !== null).map(row => row.topic));
     const done = syllabusTopics.filter(topic => assessed.has(topic)).length;
     const total = syllabusTopics.length;
     const next = topic => group.tests.filter(test => test.kind === 'Topic test' && test.topic === topic).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
@@ -664,7 +670,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
     const group = batch();
     const { average, submitted, assigned } = examStats(group.completed);
     const next = [...group.tests].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
-    const [latest, previous] = newestFirst(group.completed);
+    const [latest, previous] = newestFirst(ownTests(group));
     const latestAverage = latest ? examStats([latest]).average : null;
     const previousAverage = previous ? examStats([previous]).average : null;
     const invited = count('status', 'Invited');
@@ -672,11 +678,11 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
       <div class="actions">${action('Invite students', 'invite')}${action(`${icon('calendar-plus')}Schedule test`, 'schedule', 'primary')}</div></header>
       ${kpis('Batch summary', [
         ['Latest test average', percentage(latestAverage), latest ? (previousAverage === null ? esc(latest.topic) : `${delta(latestAverage - previousAverage)} from the previous test`) : 'No tests completed yet'],
-        ['Overall average', percentage(average), `Across ${plural(group.completed.length, 'test')}`],
+        ['Overall average', percentage(average), group.completed.some(exam => exam.from) ? 'Includes marks from earlier batches' : `Across ${plural(group.completed.length, 'test')}`],
         ['Participation', percentage(assigned ? Math.round(100 * submitted / assigned) : null), assigned ? `${submitted} of ${assigned} papers submitted` : 'No papers yet'],
         ['Next test', next ? dateLabel(next.date) : '—', next ? `${link(esc(next.topic || next.title), 'go-tests')} at ${timeLabel(next.time)}` : 'Nothing scheduled']
       ])}
-      <div class="grid">${examTimeline(group.completed)}${attention(group)}</div>
+      <div class="grid">${examTimeline(ownTests(group))}${attention(group)}</div>
       ${topicsToAssess(group)}
       ${studentScoreCharts(group)}
       <div class="grid even">${topicResults(group)}${batchComparison()}</div>`;
@@ -729,7 +735,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
 
   // ---- one student ----
   // Every test the student was given, oldest first, with the batch average beside it.
-  const studentTests = student => batch().completed.map((exam, index) => ({ exam, index, batch: examStats([exam]).average, ...studentScore(exam, student) }))
+  const studentTests = student => batch().completed.map((exam, index) => ({ exam, index, batch: batchAverageOn(exam), ...studentScore(exam, student) }))
     .filter(test => test.score !== null || test.missed).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
   const mean = values => Math.round(values.reduce((total, value) => total + value, 0) / values.length);
 
@@ -818,8 +824,8 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
 
   // Latest score on each topic, weakest first. Repeated topics also show every earlier score.
   function studentTopics(student) {
-    const rows = latestByTopic(batch()).map(({ topic, tests }) => {
-      const given = tests.map(test => ({ batch: test.average, ...studentScore(test.exam, student) })).filter(test => test.score !== null || test.missed);
+    const rows = latestByTopic(batch(), true).map(({ topic, tests }) => {
+      const given = tests.map(test => ({ batch: batchAverageOn(test.exam), ...studentScore(test.exam, student) })).filter(test => test.score !== null || test.missed);
       const taken = given.filter(test => test.score !== null);
       const latest = taken.at(-1);
       return { topic, tests, given, latest, change: taken.length > 1 ? latest.score - taken.at(-2).score : null };
@@ -829,7 +835,7 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
       <ul class="scores topics">${rows.map(({ topic, tests, given, latest, change }) => `<li><div><h3>${esc(topic)}</h3>${given.length > 1 ? `<p class="steps small num">${given.map(({ score }) => `<span>${score === null ? 'Missed' : percentage(score)}</span>`).join(icon('arrow-right'))}</p>` : '<p class="muted small">1 test</p>'}</div>
         ${track(latest?.score ?? null, { mark: latest?.batch ?? null, style: latest && tone(latest.score) === 'down' ? 'down' : '' })}
         <span class="r">${latest ? `<b class="num">${percentage(latest.score)}</b>` : ''}</span><span class="r">${latest ? `<span class="pill ${tone(latest.score)}">${toneLabel(latest.score)}</span>` : '<span class="pill down">Missed</span>'}</span>
-        <span class="r last">${tests.length > 1 ? `${change === null ? '' : delta(change)}${historyLink(topic, 'Compare', `data-student="${esc(student)}"`)}` : ''}</span></li>`).join('')}</ul></section>`;
+        <span class="r last">${given.length > 1 ? `${change === null ? '' : delta(change)}${topicTests(batch(), topic).length < 2 ? '' : historyLink(topic, 'Compare', `data-student="${esc(student)}"`)}` : ''}</span></li>`).join('')}</ul></section>`;
   }
 
   function showStudentResult(student, sourceExam, source) {
@@ -850,9 +856,10 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
       <section class="panel"><div class="panel-head"><h2>Results by test</h2><div class="key"><span><b></b>${esc(student.split(' ')[0])}</span><span><i></i>Batch average</span></div></div>
       ${exams.length ? `<ul class="scores four">${exams.map((exam, index) => {
         const result = exam.results.find(row => row.student === student);
+        if (exam.from && !result) return '';
         const score = result?.marks == null ? null : Math.round(100 * result.marks / exam.maxMarks);
-        const batchAverage = examStats([exam]).average;
-        return `<li><div>${link(esc(`${exam.topic}${attemptOf(exam).total > 1 ? `, test ${attemptOf(exam).number}` : ''}`), 'exam-results', index).replace('link-button', 'link-button name')}<p class="muted small">${dateLabel(exam.date)}</p></div>${track(score, { mark: batchAverage, style: tone(score) === 'down' ? 'down' : '' })}
+        const batchAverage = batchAverageOn(exam);
+        return `<li><div>${exam.from ? `<span class="name">${esc(exam.topic)}</span>` : link(esc(`${exam.topic}${attemptOf(exam).total > 1 ? `, test ${attemptOf(exam).number}` : ''}`), 'exam-results', index).replace('link-button', 'link-button name')}<p class="muted small">${dateLabel(exam.date)}${exam.from ? `, taken in ${esc(exam.from.name)}` : ''}</p></div>${track(score, { mark: batchAverage, style: tone(score) === 'down' ? 'down' : '' })}
           <span class="r num">${score === null ? '' : `${result.marks}/${exam.maxMarks}`}</span>${score === null ? `<span class="r"><span class="pill down">${result ? 'Missed' : 'Not assigned'}</span></span>` : `<b class="r num">${percentage(score)}</b>`}</li>`;
       }).join('')}</ul>` : '<p class="empty">Results appear after the first completed test.</p>'}</section>`, backButton);
   }
@@ -968,8 +975,8 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
 
   function editParent(group, parent) {
     openDialog('Edit parent', `<label>Name<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(parent.name)}"></label>
-      <label>Email (optional)<input name="contact" type="email" maxlength="80" autocomplete="off" value="${esc(parent.contact ?? '')}"></label>`, 'Save changes', data => {
-      Object.assign(parent, { name: data.get('name').trim(), contact: data.get('contact').trim() });
+      ${parent.contact ? `<p class="muted small">Email: ${esc(parent.contact)}</p>` : ''}<p class="muted small">Only the name shown in your batches changes. ${esc(parent.name)} manages their own Competo account.</p>`, 'Save changes', data => {
+      parent.name = data.get('name').trim();
       rosterChanged(`${parent.name} saved.`);
     }, { validate: data => data.get('name').trim() ? '' : 'Enter a name.' });
   }
@@ -987,10 +994,10 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
     const taken = name => Object.values(batches).some(other => other.roster.some(row => row !== student && sameName(row.name, name))
       || other.completed.some(exam => exam.results.some(row => row.student !== student.name && sameName(row.student, name))));
     openDialog('Edit student', `<label>Name<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(student.name)}"></label>
-      <label>Email (optional)<input name="contact" type="email" maxlength="80" autocomplete="off" value="${esc(student.contact ?? '')}"></label>`, 'Save changes', data => {
+      ${student.contact ? `<p class="muted small">Email: ${esc(student.contact)}</p>` : ''}<p class="muted small">Only the name shown in your batches changes. ${esc(student.name)} manages their own Competo account.</p>`, 'Save changes', data => {
       const name = data.get('name').trim();
       const old = student.name;
-      Object.assign(student, { name, contact: data.get('contact').trim() });
+      student.name = name;
       // Marks and test recipients are stored by name, so they follow the new one.
       for (const other of Object.values(batches)) {
         other.completed.forEach(exam => exam.results.forEach(row => { if (row.student === old) row.student = name; }));
@@ -1009,15 +1016,18 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
     const sameExam = (left, right) => left.topic === right.topic && left.date === right.date;
     openDialog('Transfer student', `<p>Move <strong>${esc(student.name)}</strong> from ${esc(group.name)}.</p>
       <label>New batch<select name="batch">${targets.map(([key, other]) => `<option value="${key}">${esc(other.name)}</option>`).join('')}</select></label>
-      <p class="muted small">${student.status === 'Invited' ? 'The invitation moves to the new batch.' : 'Marks from tests both batches took move too, so both batch averages may change. Marks from other tests stay in this batch’s records. A sponsored seat moves with the student.'}</p>${parentNote(group, student, true)}`, 'Transfer student', data => {
+      <p class="muted small">${student.status === 'Invited' ? 'The invitation moves to the new batch.' : 'All their marks and any sponsored seat move with them, so both batch averages may change.'}</p>${parentNote(group, student, true)}`, 'Transfer student', data => {
       const target = batches[data.get('batch')];
-      group.completed.forEach(exam => {
-        const shared = target.completed.find(other => sameExam(other, exam));
+      for (const exam of group.completed) {
         const row = exam.results.find(result => result.student === student.name);
-        if (!shared || !row) return;
+        if (!row) continue;
+        const source = exam.from ?? { name: group.name, exam };
+        let home = target.completed.find(other => sameExam(other, exam));
+        if (!home) target.completed.push(home = { ...exam, results: [], from: source });
         exam.results = exam.results.filter(result => result !== row);
-        if (!shared.results.some(result => result.student === student.name)) shared.results.push(row);
-      });
+        if (!home.results.some(result => result.student === student.name)) home.results.push(row);
+      }
+      group.completed = group.completed.filter(exam => !exam.from || exam.results.length);
       leaveTests(group, student);
       moveParents(group, student, target);
       group.roster.splice(group.roster.indexOf(student), 1);
@@ -1042,9 +1052,11 @@ body:has(.sheet),body:has(.sheet) :is(#competo-teaching,.shell,main,[data-screen
   function deleteStudent(group, student) {
     const invited = student.status === 'Invited';
     openDialog(invited ? 'Cancel invitation' : 'Delete student', `<p>${invited ? 'Cancel the invitation for' : 'Delete'} <strong>${esc(student.name)}</strong> ${invited ? 'to' : 'from'} ${esc(group.name)}?</p>
-      ${invited ? '' : '<p class="muted small">This can’t be undone. A sponsored seat returns to your shared pool. Past marks stay in this batch’s test results. To pause access instead, suspend the student.</p>'}${parentNote(group, student)}`, invited ? 'Cancel invitation' : 'Delete student', () => {
+      ${invited ? '' : '<p class="muted small">This can’t be undone. A sponsored seat returns to your shared pool. Their marks stop counting in this batch’s averages. To pause access instead, suspend the student.</p>'}${parentNote(group, student)}`, invited ? 'Cancel invitation' : 'Delete student', () => {
       leaveTests(group, student);
       moveParents(group, student);
+      group.completed.forEach(exam => { exam.results = exam.results.filter(result => result.student !== student.name); });
+      group.completed = group.completed.filter(exam => !exam.from || exam.results.length);
       group.roster.splice(group.roster.indexOf(student), 1);
       license.assigned.delete(student.id);
       rosterChanged(invited ? `Invitation for ${student.name} cancelled.` : `${student.name} deleted from ${group.name}.`);

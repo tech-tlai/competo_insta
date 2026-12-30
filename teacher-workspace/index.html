@@ -139,6 +139,10 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 .menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:550;text-align:left}.menu button:hover:enabled{background:var(--tint)}.menu .danger{color:var(--error)}
 .primary.danger,.primary.danger:hover:enabled{background:#b42323;border-color:#b42323;color:#fff}
 .person>.id:last-child{flex:none;gap:10px}
+.seats{margin-top:14px}.panel-head+[data-seats]{margin-top:14px}
+.seats>li{display:grid;grid-template-columns:minmax(190px,1.6fr) minmax(120px,1fr) minmax(110px,.8fr) minmax(80px,.6fr) 100px;align-items:center;gap:4px 16px;min-height:58px;padding:8px 0;border-top:1px solid var(--line)}
+.seats>.cols{min-height:32px;padding:0;border:0;font-size:13px;color:var(--quiet)}.seats .r{text-align:right}.on{display:none}
+@media(max-width:1080px){.seats>.cols{display:none}.seats>li{grid-template-columns:minmax(0,1fr) auto}.seats .on{display:inline}.seats>li>span:not(.r){grid-column:1;padding-left:48px;font-size:13px;color:var(--quiet)}.seats>li>.r{grid-row:1;grid-column:2}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
@@ -189,7 +193,15 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   const names = ['Aarav Menon', 'Ananya Nair', 'Diya Joseph', 'Ishan Mathew', 'Meera Pillai', 'Neha Varghese', 'Rohan Nair', 'Sana Thomas', 'Arjun Raj', 'Isha Kumar', 'Dev Menon', 'Maya Joseph', 'Nikhil Das', 'Riya Paul', 'Aditya Nair', 'Tara Raj', 'Neil George', 'Sara Mathew', 'Rishi Kumar', 'Avni Das'];
   const eveningNames = ['Anika Jose', 'Evan Thomas', 'Kabir Das', 'Mira George', 'Rahul Kiran', 'Zara Nair', 'Abel Mathew', 'Naina Paul', 'Krish Raj', 'Anushka Das'];
   const joined = (list, existing) => list.map((name, index) => ({ id: name, name, status: 'Joined', personalPlan: index < existing }));
-  const license = { purchased: 22, assigned: new Set([...names.slice(4, 18), ...eveningNames.slice(2, 8)]) };
+  // Each assigned seat keeps the date it was given. Sample dates.
+  const license = { purchased: 22, validUntil: '2027-12-31', assigned: new Map([
+    ...names.slice(4, 18).map((name, index) => [name, index < 9 ? '2026-12-07' : '2026-12-14']),
+    ...eveningNames.slice(2, 8).map(name => [name, '2026-12-21'])
+  ]) };
+  const today = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  };
   const sharedExams = [
     { topic: 'The Discriminant', date: '2027-01-12', maxMarks: 20 },
     { topic: 'Sequences and Series', date: '2027-01-10', maxMarks: 20 },
@@ -256,7 +268,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       tests: [{ title: 'Linear Equations Topic Test', kind: 'Topic test', topic: 'Linear Equations', questions: questionBank['Linear Equations'], date: '2027-01-20', time: '18:00', duration: 30, release: 'Manually' }]
     }
   };
-  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, sort: 'attention', search: '', openRoster: null, pageSize: 10 };
+  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, sort: 'attention', search: '', openRoster: null, pageSize: 10, seats: { tab: 'assigned', batch: 'all', search: '', page: 0 } };
   const pageSizes = [5, 10, 20, 50, 0];
   try {
     const saved = localStorage.getItem('ct-page-size');
@@ -515,7 +527,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   function showStudentResult(student, sourceExam, source) {
     const exams = batch().completed;
     const { average, assigned, submitted } = examStats(exams, student);
-    const backButton = source === 'edit' ? back('Back to edit batch', 'edit-batch', groupIndex(batch()))
+    const backButton = source === 'licenses' ? back('Back to licenses', 'go-licenses')
+      : source === 'edit' ? back('Back to edit batch', 'edit-batch', groupIndex(batch()))
       : source === 'batches' ? back('Back to batches', 'go-manage')
       : source === 'dashboard' ? back('Back to overview', 'go-overview')
       : sourceExam === undefined ? back('Back to students', 'go-students')
@@ -717,10 +730,67 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       ${archived.length ? `<section class="panel"><h2>Archived</h2><ul class="list">${archived.map(({ group, index }) => `<li class="row-head"><h3>${esc(group.name)}</h3>${link('Restore', 'restore-batch', index)}</li>`).join('')}</ul></section>` : ''}`;
   }
 
+  const fullDate = date => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date + 'T00:00:00'));
+  const hasSeat = student => !student.personalPlan && license.assigned.has(student.id);
+  const seatTabs = {
+    assigned: ['Assigned seats', hasSeat],
+    waiting: ['Waiting', student => student.status === 'Joined' && !student.personalPlan && !hasSeat(student)],
+    plan: ['Own plan', student => student.personalPlan]
+  };
+
+  function seatDetails() {
+    const { tab, batch: chosen, search, page } = state.seats;
+    const term = search.trim().toLowerCase();
+    const people = activeBatches().filter(([key]) => chosen === 'all' || key === chosen)
+      .flatMap(([, group]) => group.roster.filter(student => student.status !== 'Invited').map(student => ({ group, student })));
+    const rows = people.filter(({ student }) => seatTabs[tab][1](student) && `${student.name} ${student.contact ?? ''}`.toLowerCase().includes(term))
+      .sort((left, right) => left.student.name.localeCompare(right.student.name));
+    const size = state.pageSize || Math.max(rows.length, 1);
+    const start = Math.min(page, Math.max(0, Math.ceil(rows.length / size) - 1)) * size;
+    const empty = term ? 'No student matches that name.' : { assigned: 'No seats assigned yet.', waiting: 'Everyone who has joined has access.', plan: 'No students with their own plan.' }[tab];
+    return `<div class="seg" role="group" aria-label="Filter by access">${Object.entries(seatTabs).map(([key, [label, test]]) => `<button type="button" data-seat-tab="${key}" aria-pressed="${key === tab}">${label} ${people.filter(({ student }) => test(student)).length}</button>`).join('')}</div>
+      ${rows.length ? `<ul class="seats"><li class="cols" aria-hidden="true"><span>Student</span><span>Batch</span><span>${tab === 'assigned' ? 'Assigned on' : 'Access'}</span><span>Tests taken</span><span></span></li>
+      ${rows.slice(start, start + size).map(({ group, student }) => {
+        const { assigned, submitted } = examStats(group.completed, student.name);
+        const at = `data-index="${groupIndex(group)}" data-member="${group.roster.indexOf(student)}"`;
+        return `<li><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student.name))}</span><div>${studentLink(student.name, undefined, 'licenses').replace('data-action', `data-index="${groupIndex(group)}" data-action`)}${student.contact ? `<p class="muted small">${esc(student.contact)}</p>` : ''}</div>${student.status === 'Suspended' ? statusPill(student) : ''}</div>
+          <span>${esc(group.name)}</span><span>${tab === 'assigned' ? `<span class="on">Assigned </span>${fullDate(license.assigned.get(student.id))}` : accessLabel(student)}</span><span class="num">${assigned ? `${submitted} of ${assigned}<span class="on"> tests taken</span>` : 'None yet'}</span>
+          <span class="r">${tab === 'assigned' ? `<button type="button" class="link-button" data-action="seat-remove" ${at} aria-label="${esc(`Remove seat from ${student.name}`)}">Remove seat</button>` : tab === 'waiting' ? `<button type="button" class="link-button" data-action="seat-give" ${at} aria-label="${esc(`Assign seat to ${student.name}`)}">Assign seat</button>` : ''}</span></li>`;
+      }).join('')}</ul>
+      <div class="pager"><label class="pick">Students per page <select id="ct-seat-size" data-seat-size>${pageSizes.map(value => `<option value="${value}" ${value === state.pageSize ? 'selected' : ''}>${value || 'All'}</option>`).join('')}</select></label>
+      <div class="actions"><span class="small muted" aria-live="polite">${start + 1}–${Math.min(start + size, rows.length)} of ${rows.length}</span>${rows.length > size ? `<button type="button" class="action" data-seat-page="${start / size - 1}" ${start ? '' : 'disabled'}>Previous</button><button type="button" class="action" data-seat-page="${start / size + 1}" ${start + size >= rows.length ? 'disabled' : ''}>Next</button>` : ''}</div></div>` : `<p class="empty">${empty}</p>`}`;
+  }
+
+  function changeSeats(change, focus) {
+    Object.assign(state.seats, { page: 0 }, change);
+    const list = screen.querySelector('[data-seats]');
+    list.innerHTML = seatDetails();
+    if (focus) (list.querySelector(focus) ?? list.querySelector('button:enabled'))?.focus({ preventScroll: true });
+  }
+
+  function removeSeat(group, student) {
+    openDialog('Remove seat', `<p>Remove the seat from <strong>${esc(student.name)}</strong> in ${esc(group.name)}?</p>
+      <p class="muted small">The seat returns to your shared pool. The student stays in the batch and moves to Waiting.</p>`, 'Remove seat', () => {
+      license.assigned.delete(student.id);
+      rosterChanged(`Seat removed from ${student.name}. ${plural(availableSeats(), 'seat')} available.`);
+    }, { danger: true });
+  }
+
+  function giveSeat(group, student) {
+    if (availableSeats() < 1) return buySeats(() => rosterChanged(`Demo purchase added seats. ${plural(availableSeats(), 'seat')} available.`));
+    license.assigned.set(student.id, today());
+    rosterChanged(`Seat assigned to ${student.name}. ${plural(availableSeats(), 'seat')} available.`);
+  }
+
   function licenses() {
+    if (state.seats.batch !== 'all' && (!batches[state.seats.batch] || batches[state.seats.batch].archived)) state.seats.batch = 'all';
     const waiting = activeBatches().reduce((sum, [, group]) => sum + eligibleForSeat(group).length, 0);
     return `${header('Licenses', action('Assign seats', 'assign-seats', 'primary'), '')}
       ${kpis('Seat balances', [['Purchased', license.purchased, 'seats'], ['Assigned', license.assigned.size, 'to students'], ['Available', availableSeats(), plural(waiting, 'student') + ' waiting']])}
+      <section class="panel"><div class="panel-head"><div><h2>License details</h2><p class="muted small">Seats are valid until ${fullDate(license.validUntil)}</p></div>
+        <div class="actions"><select id="ct-seat-batch" data-seat-batch aria-label="Batch for license details"><option value="all">All batches</option>${activeBatches().map(([key, group]) => `<option value="${key}" ${key === state.seats.batch ? 'selected' : ''}>${esc(group.name)}</option>`).join('')}</select>
+        <input type="search" id="ct-seat-search" data-seat-search placeholder="Find a student" aria-label="Find a student in license details" value="${esc(state.seats.search)}"></div></div>
+        <div data-seats>${seatDetails()}</div></section>
       <section class="panel"><h2>Access by batch</h2><p class="muted small">One seat covers a student’s tests in all your batches. Students with their own plan don’t need one.</p>
       <ul class="bars">${activeBatches().map(([, group]) => {
         const all = enrolled(group);
@@ -913,7 +983,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         error.hidden = false;
         return;
       }
-      students.forEach(student => license.assigned.add(student.id));
+      students.forEach(student => license.assigned.set(student.id, today()));
       show('licenses', `${students.length} ${students.length === 1 ? 'seat' : 'seats'} assigned in ${group.name}.`);
     });
     displayCandidates();
@@ -1076,7 +1146,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'exam-results': showExamResults,
     'student-results': showStudentResults,
     'student-result': (index, button) => {
-      if (['batches', 'edit'].includes(button.dataset.source)) Object.assign(state, { batch: Object.keys(batches)[index], page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
+      if (['batches', 'edit', 'licenses'].includes(button.dataset.source)) Object.assign(state, { batch: Object.keys(batches)[index], page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
       showStudentResult(button.dataset.student, button.dataset.exam, button.dataset.source);
     },
     'toggle-roster': index => {
@@ -1092,6 +1162,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'student-transfer': memberAction(transferStudent),
     'student-suspend': memberAction(suspendStudent),
     'student-reactivate': memberAction(reactivateStudent),
+    'seat-remove': memberAction(removeSeat),
+    'seat-give': memberAction(giveSeat),
     'student-delete': memberAction(deleteStudent),
     schedule: () => schedule(),
     'follow-up': index => schedule(followUpOptions()[index]),
@@ -1135,6 +1207,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       const repeat = screen.querySelector(`[data-page="${button.dataset.page}"]:enabled`);
       (repeat ?? screen.querySelector('[data-page]:enabled'))?.focus();
     }
+    if (button.dataset.seatTab) changeSeats({ tab: button.dataset.seatTab }, `[data-seat-tab="${button.dataset.seatTab}"]`);
+    if (button.dataset.seatPage) changeSeats({ page: Number(button.dataset.seatPage) }, `[data-seat-page="${Number(button.dataset.seatPage) + (button.textContent === 'Next' ? 1 : -1)}"]:enabled`);
     if (button.dataset.chartPage) {
       state.chartPage += Number(button.dataset.chartPage);
       render();
@@ -1150,6 +1224,13 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   window.addEventListener('resize', () => menu.hidePopover());
   picker.addEventListener('change', () => selectBatch(picker.value, ['students', 'tests', 'progress'].includes(state.view) ? state.view : 'overview'));
   screen.addEventListener('change', event => {
+    if (event.target.matches('[data-seat-batch]')) return changeSeats({ batch: event.target.value });
+    if (event.target.matches('[data-seat-size]')) {
+      state.pageSize = Number(event.target.value);
+      state.page = 0;
+      try { localStorage.setItem('ct-page-size', state.pageSize); } catch {}
+      return changeSeats({}, '[data-seat-size]');
+    }
     if (event.target.matches('[data-page-size]')) {
       const first = state.page * state.pageSize;
       state.pageSize = Number(event.target.value);
@@ -1165,6 +1246,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     screen.querySelector('[data-sort]').focus({ preventScroll: true });
   });
   screen.addEventListener('input', event => {
+    if (event.target.matches('[data-seat-search]')) return changeSeats({ search: event.target.value });
     if (!event.target.matches('[data-search]')) return;
     Object.assign(state, { search: event.target.value, page: 0 });
     screen.querySelector('[data-roster]').innerHTML = rosterList();

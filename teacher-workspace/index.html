@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8">
+<title>Competo teacher workspace</title>
+<meta name="claude:search" content="Interactive redesign of a teacher dashboard for exam-prep batches. Teachers review test averages, see topics and students that need attention, schedule tests, manage rosters, batches and license seats. White and blue product interface with orange and green status colours, a side menu and sample data. Also known as a coaching institute or classroom analytics dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f9f9f9,#10141d);--surface:light-dark(#fff,#181e2a);--ink:light-dark(#171a1f,#f2f4f8);--quiet:light-dark(#565d6d,#aeb7c8);
+--line:light-dark(#e2e6ed,#2d3647);--dot:light-dark(#dde3ec,#283145);--track:light-dark(#e9edf5,#2a3448);
+--blue:light-dark(#193cb8,#8fa8ff);--blue-fill:light-dark(#193cb8,#3f63e6);--tint:light-dark(#edf1fd,#222d4a);--soft:light-dark(#9aace3,#5f75b8);
+--orange:light-dark(#ec520b,#ff8a52);--orange-ink:light-dark(#b03a04,#ffb08a);--orange-tint:light-dark(#fff1e9,#3a251b);
+--green:light-dark(#00a63e,#3ecb74);--green-ink:light-dark(#08703a,#8ce3ae);--green-tint:light-dark(#e6f7ec,#183426);--error:light-dark(#a32424,#ffaaaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}ul{padding:0;list-style:none}
+h1{font-size:clamp(28px,3.6vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.035em;overflow-wrap:anywhere}
+h2{font-size:19px;font-weight:750;line-height:1.25;letter-spacing:-.02em}
+h3{font-size:15px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--quiet)}.small{font-size:13px}.num,.row-score,td{font-variant-numeric:tabular-nums}
+/* frame */
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;height:68px;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--line)}
+.wordmark{display:block;width:134px;height:auto;padding:3px 6px;border-radius:8px;background:#fff}
+.workspace{padding-left:16px;border-left:1px solid var(--line);color:var(--quiet);font-weight:600}
+.pick{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:13px;color:var(--quiet)}
+.pick select{font-size:15px;font-weight:650}
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr)}
+aside{position:sticky;top:68px;align-self:start;height:calc(100dvh - 68px);display:flex;flex-direction:column;padding:22px 14px;background:var(--surface);border-right:1px solid var(--line)}
+nav{display:grid;gap:4px}nav p{padding:0 12px 4px;font-size:13px;color:var(--quiet)}nav p:not(:first-child){margin-top:20px}
+nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--quiet);font-weight:550;text-align:left}
+nav button:hover{background:var(--tint);color:var(--blue)}
+nav button[aria-current]{background:var(--blue-fill);color:#fff;font-weight:650}
+.sample{margin-top:auto;padding:0 12px;font-size:13px;color:var(--quiet)}
+main{padding-bottom:48px}
+[data-screen]>*{margin-inline:clamp(16px,2.6vw,36px);max-width:1240px}
+[data-screen]>*+*{margin-top:20px}
+.notice{display:flex;gap:10px;align-items:center;margin:16px clamp(16px,2.6vw,36px) 0;padding:12px 16px;border-radius:10px;background:var(--green-tint);color:var(--green-ink);font-weight:600}
+/* hero and page heads share the dotted ground of competo.in */
+[data-screen]>.section-head{max-width:none;margin:0;padding:30px clamp(16px,2.6vw,36px) 26px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 20px;background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/20px 20px,var(--surface);border-bottom:1px solid var(--line)}
+.section-head p{margin-top:8px;color:var(--quiet);font-size:16px}
+.section-head>.back{order:-1;flex-basis:100%;justify-content:flex-start}
+/* controls */
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600;white-space:nowrap}
+.action:hover:enabled{border-color:var(--blue);color:var(--blue)}
+.primary{background:var(--blue-fill);border-color:var(--blue-fill);color:#fff}
+.primary:hover:enabled{background:color-mix(in srgb,var(--blue-fill) 86%,#000);color:#fff}
+.link-button,.back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0;border:0;background:none;color:var(--blue);font-weight:600;text-align:left}
+.link-button:hover,.back:hover{text-decoration:underline}
+.name{color:var(--ink)}.name:hover{color:var(--blue)}
+input:not([type=checkbox]),select,textarea{min-height:44px;max-width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--track)}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--quiet);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px #0002}
+/* panels */
+.stack{display:grid;gap:20px;align-content:start}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px}.grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.panel-copy,.empty{margin-top:6px}.empty{color:var(--quiet)}
+.kpis{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.kpis>div{padding:18px 22px}.kpis>div+div{border-left:1px solid var(--line)}
+.kpis dt{color:var(--quiet);font-size:14px}.kpis dd{margin:4px 0 0}.kpis dd:last-child{font-size:13px;color:var(--quiet)}
+.kpis .big{font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.035em}
+dl{margin:0}
+.delta{display:inline-flex;align-items:center;gap:3px;font-weight:650;white-space:nowrap}.delta svg.i{width:15px;height:15px}
+.down{color:var(--orange-ink)}.up{color:var(--green-ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:var(--tint);color:var(--blue);font-size:13px;font-weight:600;white-space:nowrap}
+.pill.up{background:var(--green-tint);color:var(--green-ink)}.pill.down{background:var(--orange-tint);color:var(--orange-ink)}
+.avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--tint);color:var(--blue);font-size:13px;font-weight:700}
+.list{margin-top:10px}.list>li{padding:14px 0;border-top:1px solid var(--line)}.list>li:last-child{padding-bottom:0}
+.row-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.id{display:flex;align-items:center;gap:12px}
+.date-box{display:grid;place-content:center;justify-items:center;width:52px;height:54px;flex:none;border-radius:10px;background:var(--tint);color:var(--blue);line-height:1.1}
+.date-box b{font-size:21px;font-weight:800}.date-box span{font-size:13px}
+/* attention */
+.todo>li{padding:14px 0;border-top:1px solid var(--line)}.todo>li:first-child{border:0}.todo>li:last-child{padding-bottom:0}
+.todo .action{margin-top:10px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:none;font-size:14px;font-weight:550}.chips button:hover{border-color:var(--blue);color:var(--blue)}
+/* timeline */
+.plot{position:relative;height:290px;margin-top:14px}.plot svg{display:block;width:100%;height:100%;overflow:visible}
+.plot text{fill:var(--quiet);font-size:13px}.plot .v{fill:var(--ink);font-weight:700;font-size:14px}
+.plot button{position:absolute;top:0;height:100%;padding:0;border:0;border-radius:8px;background:none}
+.plot button:hover{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.tip{position:absolute;left:50%;bottom:52px;translate:-50%;display:none;width:max-content;max-width:210px;padding:10px 12px;border-radius:8px;background:var(--ink);color:var(--surface);font-size:13px;text-align:left;pointer-events:none;z-index:2}
+.plot button:hover .tip,.plot button:focus-visible .tip{display:block}
+.plot button:first-of-type .tip{left:0;translate:0}.plot button:last-of-type .tip{left:auto;right:0;translate:0}
+/* bars */
+.track{position:relative;height:10px;border-radius:5px;background:var(--track)}
+.track>span{display:block;height:100%;border-radius:5px;background:var(--blue-fill)}
+.track>i{position:absolute;top:-4px;width:7px;height:18px;margin-left:-3.5px;border:2px solid var(--surface);border-radius:3px;background:var(--ink)}
+.track.soft>span{background:var(--soft)}.track.up>span{background:var(--green)}.track.down>span{background:var(--orange)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--quiet)}.key span{display:flex;align-items:center;gap:7px}
+.key b{width:18px;height:8px;border-radius:4px;background:var(--blue-fill)}.key i{width:3px;height:16px;border-radius:2px;background:var(--ink)}.key .s{background:var(--soft)}.key .t{background:var(--track);border:1px solid var(--soft)}
+.scores{margin-top:14px}
+.scores>li,.scores>.cols{display:grid;grid-template-columns:minmax(150px,1fr) minmax(80px,2.2fr) 74px 74px 96px;align-items:center;gap:4px 18px;min-height:54px;border-top:1px solid var(--line)}
+.scores>.cols{min-height:32px;border:0;font-size:13px;color:var(--quiet)}
+.scores.four>li{grid-template-columns:minmax(150px,1fr) minmax(80px,2.2fr) 60px 110px;padding-block:8px}.actions.wide{gap:10px 20px;margin-top:16px}.kpis .link-button{min-height:0;font-size:inherit}.kpis .delta{vertical-align:bottom}.person{flex-wrap:nowrap}
+.scores .r{text-align:right}.scores b{font-weight:700}
+.bars{display:grid;gap:16px;margin-top:16px}.bars .row-head{margin-bottom:7px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+/* cta */
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px;border-radius:16px;background:linear-gradient(120deg,#193cb8,#0f2577);color:#fff}
+.cta p{margin-top:4px;color:#d5def9}.cta .action{background:#fff;border-color:#fff;color:#193cb8}.cta .action:hover{color:#193cb8;background:#e8edfc}
+/* tables */
+.scroll{overflow-x:auto}table{width:100%;margin-top:12px;border-collapse:collapse}
+th,td{padding:12px 10px;border-top:1px solid var(--line);text-align:right;font-weight:500}thead th{border:0;color:var(--quiet);font-size:13px}th:first-child{padding-left:0;text-align:left}
+td{font-weight:650}
+/* forms */
+.fields{display:grid;gap:14px;margin-top:16px}.fields label:not(.choice-row){display:grid;gap:6px;font-weight:600;font-size:14px}.fields label input,.fields label select,.fields label textarea{font-weight:400;font-size:16px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.span-form{grid-column:1/-1}
+.student-picker{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px}.student-picker legend{padding:0 4px;font-weight:600}
+.choice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:4px;margin-top:8px}
+.choice-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:8px}.choice-row:has(:checked){background:var(--tint)}.choice-row input{width:18px;height:18px;margin:0;accent-color:var(--blue-fill)}
+.form-error{color:var(--error);font-weight:600}
+.editor-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}summary{min-height:36px;color:var(--blue);font-weight:600;cursor:pointer}
+.question-list{padding-left:24px}.question-list>li{padding:12px 0}.answer-options{margin:6px 0;padding-left:22px;list-style:upper-alpha}.correct-answer{color:var(--green-ink);font-weight:650}
+.editor-footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+dialog{width:min(480px,calc(100% - 32px));max-height:84dvh;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)}dialog::backdrop{background:#0f1c4a80}
+@media(max-width:1080px){.shell{grid-template-columns:176px minmax(0,1fr)}.grid,.grid.even{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(min(var(--n,4),2),minmax(0,1fr))}.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis:not(.three)>div:nth-child(3){border-left:0}.kpis:not(.three)>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:720px){
+.topbar{height:60px;padding:0 16px;gap:12px}.wordmark{width:108px;padding:2px 4px;margin-left:-4px}.workspace,.pick span{display:none}.pick select{max-width:200px}
+.shell{display:block}main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+aside{position:fixed;z-index:6;inset:auto 0 0;height:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--line)}
+nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}nav p,.sample{display:none}
+nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:0;font-size:12px}nav button[aria-current]{background:var(--tint);color:var(--blue)}
+.panel{padding:18px 16px}.kpis>div{padding:14px 16px}.kpis .big{font-size:28px}}
+@media(max-width:900px){.scores>.cols{display:block;padding:0 0 8px!important}.scores>.cols>span:not(.key){display:none}.scores>li,.scores.four>li{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;padding:10px 0}.scores .track{grid-row:2;grid-column:1/-1;margin-bottom:6px}.scores .avg{display:none}}
+@media(max-width:460px){.person .pill{display:none}.person>.pill{display:inline-flex}[data-search]{width:100%}.form-grid{grid-template-columns:minmax(0,1fr)}.kpis.three>div{padding:14px 10px}}
+.grid:has(>.panel>[data-test-setup]){align-items:start}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
+<symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" /> <path d="M3 10h18" /> <path d="M16 19h6" /> <path d="M19 16v6" /></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" /></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+<symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+<symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></symbol>
+<symbol id="i-chart-no-axes-column-increasing" viewBox="0 0 24 24"><line x1="12" x2="12" y1="20" y2="10" /> <line x1="18" x2="18" y1="20" y2="4" /> <line x1="6" x2="6" y1="20" y2="16" /></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /> <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /> <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /></symbol>
+</svg>
+<div id="competo-teaching">
+<header class="topbar"><img class="wordmark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABRCAIAAADn1AyJAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFT2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA5LTI1PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhXTEdWWGpMdyZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBR2l2OTgzMDRvJnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0JBR2l2OEFRaGI0JnF1b3Q7fTwvQXR0cmliOkRhdGE+CiAgICAgPEF0dHJpYjpFeHRJZD42M2ExNGU3Yy00OWU5LTRiYjQtYWUyMC1iYzAzZmIyZTk4MGI8L0F0dHJpYjpFeHRJZD4KICAgICA8QXR0cmliOkZiSWQ+NTI1MjY1OTE0MTc5NTgwPC9BdHRyaWI6RmJJZD4KICAgICA8QXR0cmliOlRvdWNoVHlwZT4yPC9BdHRyaWI6VG91Y2hUeXBlPgogICAgPC9yZGY6bGk+CiAgIDwvcmRmOlNlcT4KICA8L0F0dHJpYjpBZHM+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4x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" alt="Competo"><span class="workspace">Teaching</span>
+<label class="pick"><span>Batch</span><select id="ct-batch" aria-label="Batch"></select></label></header>
+<div class="shell"><aside><nav aria-label="Workspace menu">
+<p>This batch</p>
+<button type="button" data-view="overview"><svg class="i" aria-hidden="true"><use href="#i-layout-dashboard"/></svg>Overview</button>
+<button type="button" data-view="students"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Students</button>
+<button type="button" data-view="tests"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg>Tests</button>
+<button type="button" data-view="progress"><svg class="i" aria-hidden="true"><use href="#i-chart-no-axes-column-increasing"/></svg>Progress</button>
+<p>Workspace</p>
+<button type="button" data-view="manage"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Batches</button>
+<button type="button" data-view="licenses"><svg class="i" aria-hidden="true"><use href="#i-ticket"/></svg>Licenses</button>
+</nav><p class="sample">Sample data</p></aside>
+<main><div class="notice" role="status" hidden></div><div data-screen></div></main></div>
+<dialog aria-labelledby="ct-dialog-title"></dialog>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('competo-teaching');
+  const screen = root.querySelector('[data-screen]');
+  const picker = root.querySelector('#ct-batch');
+  const notice = root.querySelector('.notice');
+  const dialog = root.querySelector('dialog');
+  const nav = root.querySelector('nav');
+  const names = ['Aarav Menon', 'Ananya Nair', 'Diya Joseph', 'Ishan Mathew', 'Meera Pillai', 'Neha Varghese', 'Rohan Nair', 'Sana Thomas', 'Arjun Raj', 'Isha Kumar', 'Dev Menon', 'Maya Joseph', 'Nikhil Das', 'Riya Paul', 'Aditya Nair', 'Tara Raj', 'Neil George', 'Sara Mathew', 'Rishi Kumar', 'Avni Das'];
+  const eveningNames = ['Anika Jose', 'Evan Thomas', 'Kabir Das', 'Mira George', 'Rahul Kiran', 'Zara Nair', 'Abel Mathew', 'Naina Paul', 'Krish Raj', 'Anushka Das'];
+  const joined = (list, existing) => list.map((name, index) => ({ id: name, name, status: 'Joined', personalPlan: index < existing }));
+  const license = { purchased: 22, assigned: new Set([...names.slice(4, 18), ...eveningNames.slice(2, 8)]) };
+  const sharedExams = [
+    { topic: 'The Discriminant', date: '2027-01-12', maxMarks: 20 },
+    { topic: 'Sequences and Series', date: '2027-01-10', maxMarks: 20 },
+    { topic: 'Elimination Method', date: '2027-01-08', maxMarks: 20 },
+    { topic: 'Quadratic Equations', date: '2027-01-06', maxMarks: 20 },
+    { topic: 'Linear Equations', date: '2027-01-04', maxMarks: 20 }
+  ];
+  function completedExams(studentNames, marksByExam) {
+    return sharedExams.map((exam, index) => ({
+      ...exam,
+      results: studentNames.map((student, position) => ({ student, marks: marksByExam[index][position] ?? null }))
+    }));
+  }
+  const bankQuestion = (prompt, options, answer) => ({ prompt, options, answer, source: 'Competo' });
+  const questionBank = {
+    'Quadratic Equations': [
+      bankQuestion('What are the roots of x² − 7x + 12 = 0?', ['2 and 6', '3 and 4', '−3 and −4', '1 and 12'], 1),
+      bankQuestion('What is the product of the roots of 2x² + 5x − 3 = 0?', ['−5/2', '3/2', '−3/2', '5/2'], 2)
+    ],
+    'The Discriminant': [
+      bankQuestion('What is the discriminant of x² − 6x + 5 = 0?', ['16', '36', '−16', '20'], 0),
+      bankQuestion('How many distinct real roots does 2x² + 4x + 5 = 0 have?', ['One', 'Two', 'Three', 'None'], 3)
+    ],
+    'Sequences and Series': [
+      bankQuestion('What is the eighth term of the arithmetic sequence 4, 7, 10, …?', ['22', '24', '25', '28'], 2),
+      bankQuestion('What is the common ratio of 5, 15, 45, …?', ['2', '3', '5', '10'], 1)
+    ],
+    'Sum of a Series': [
+      bankQuestion('What is the sum of the first ten positive integers?', ['45', '55', '65', '100'], 1),
+      bankQuestion('What is the sum of 3 + 6 + 12 + 24?', ['36', '42', '45', '48'], 2)
+    ],
+    'Linear Equations': [
+      bankQuestion('What is the value of x if 3x − 4 = 11?', ['3', '4', '5', '7'], 2),
+      bankQuestion('Solve 2(x + 1) = x + 9.', ['x = 9', 'x = 11', 'x = 5', 'x = 7'], 3)
+    ],
+    'Elimination Method': [
+      bankQuestion('Add x + y = 9 and x − y = 3. What is x?', ['3', '6', '9', '12'], 1),
+      bankQuestion('Subtract x + y = 7 from x + 3y = 15. What is y?', ['2', '4', '7', '8'], 1)
+    ]
+  };
+  const batches = {
+    morning: {
+      name: 'Batch 1 – Morning', time: '07:00',
+      roster: [...joined(names, 4), { name: 'Nila Biju', status: 'Invited' }, { name: 'Varun Simon', status: 'Invited' }],
+      completed: completedExams(names, [
+        [9, 10, 11, 10, 11, 11, 13, 14, 13, 14, 12, null, 14, 13, 12, 14, 11, 13, 12, null],
+        [17, 16, 15, 18, 14, 16, 17, 18, 16, 14, 17, 15, 16, null, 18, 17, 15, 16, 17, 15],
+        [13, 14, 11, 12, 11, 12, 12, 14, 13, 12, 12, 13, 12, null, 14, 13, 12, 13, 12, 11],
+        [17, 18, 16, 18, 16, 15, 18, 19, 17, 16, 17, 15, 16, 18, 19, 18, 16, 17, 16, null],
+        [18, 19, 18, 16, 17, 18, 19, 17, 16, 18, null, 17, 18, 19, 17, 16, 18, 18, 17, 19]
+      ]),
+      tests: [{ title: 'Quadratic Equations Topic Test', kind: 'Topic test', topic: 'Quadratic Equations', questions: questionBank['Quadratic Equations'], date: '2027-01-16', time: '07:00', duration: 45, release: 'After the test' }]
+    },
+    evening: {
+      name: 'Batch 2 – Evening', time: '18:00',
+      roster: [...joined(eveningNames, 2), { name: 'Kevin Biju', status: 'Invited' }],
+      completed: completedExams(eveningNames, [
+        [8, 9, 7, 10, 13, 12, 11, 10, null, 11],
+        [18, 19, 15, 17, 16, 19, 18, 17, 18, 16],
+        [11, 12, 10, 17, 17, 16, 18, 16, 16, 17],
+        [13, 12, 11, 14, 13, 12, 14, 13, 12, null],
+        [14, 15, 14, 13, 12, 14, 14, 15, 13, 14]
+      ]),
+      tests: [{ title: 'Linear Equations Topic Test', kind: 'Topic test', topic: 'Linear Equations', questions: questionBank['Linear Equations'], date: '2027-01-20', time: '18:00', duration: 30, release: 'Manually' }]
+    }
+  };
+  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, sort: 'attention', search: '' };
+  let nextBatchId = 3;
+  const batch = () => batches[state.batch];
+  const activeBatches = () => Object.entries(batches).filter(([, group]) => !group.archived);
+  const enrolled = group => group.roster.filter(student => student.status === 'Joined');
+  const eligibleForSeat = group => enrolled(group).filter(student => !student.personalPlan && !license.assigned.has(student.id));
+  const availableSeats = () => license.purchased - license.assigned.size;
+  const accessLabel = student => student.personalPlan ? 'Existing plan' : license.assigned.has(student.id) ? 'Sponsored seat' : 'Needs a seat';
+  const count = (key, value) => batch().roster.filter(student => student[key] === value).length;
+  const joinedCount = () => count('status', 'Joined');
+  const pageSize = 6;
+  const chartPageSize = 8;
+
+  const esc = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+  const dateLabel = date => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(date + 'T00:00:00'));
+  const timeLabel = time => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date('2027-01-01T' + time));
+  const action = (label, key, style = '', index = 0) => `<button type="button" class="action ${style}" data-action="${key}" data-index="${index}">${label}</button>`;
+  const link = (label, key, index = 0) => `<button type="button" class="link-button" data-action="${key}" data-index="${index}">${label}</button>`;
+  const header = (title, controls = '', scope = batch()?.name) => `<header class="section-head"><div><h1>${title}</h1>${scope ? `<p class="muted">${esc(scope)}</p>` : ''}</div>${controls}</header>`;
+  const audienceLabel = test => test.recipients ? `${test.recipients.length} selected ${test.recipients.length === 1 ? 'student' : 'students'}` : 'Whole batch';
+  const initials = name => name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase();
+  const strongThreshold = 75;
+  const practiceThreshold = 65;
+  const percentage = value => value === null ? '—' : `${value}%`;
+  const examName = exam => `${exam.topic} Topic Test`;
+
+  function examStats(exams, student) {
+    let assigned = 0;
+    let submitted = 0;
+    let scoreTotal = 0;
+    for (const exam of exams) {
+      const results = student === undefined ? exam.results : exam.results.filter(result => result.student === student);
+      assigned += results.length;
+      for (const result of results) {
+        if (result.marks === null) continue;
+        submitted++;
+        scoreTotal += result.marks / exam.maxMarks;
+      }
+    }
+    return { assigned, submitted, average: submitted ? Math.round(100 * scoreTotal / submitted) : null };
+  }
+
+  function topicAverages(exams) {
+    const topics = [...new Set(exams.map(exam => exam.topic))];
+    return topics.map(topic => ({ topic, ...examStats(exams.filter(exam => exam.topic === topic)) }));
+  }
+
+  function chronologicalScores(exams) {
+    return exams.map(exam => ({ date: exam.date, average: examStats([exam]).average }))
+      .filter(point => point.average !== null).sort((left, right) => left.date.localeCompare(right.date));
+  }
+
+  // ---- shared pieces ----
+  const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const back = (label, key, index = 0) => `<button type="button" class="back" data-action="${key}" data-index="${index}">${icon('arrow-left')}${label}</button>`;
+  const tone = score => score === null ? '' : score >= strongThreshold ? 'up' : score < practiceThreshold ? 'down' : '';
+  const toneLabel = score => score >= strongThreshold ? 'Strong' : score < practiceThreshold ? 'Needs practice' : 'Steady';
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  const newestFirst = exams => [...exams].sort((left, right) => right.date.localeCompare(left.date));
+  const track = (value, { mark = null, style = '' } = {}) => `<div class="track ${style}" aria-hidden="true"><span style="width:${value ?? 0}%"></span>${mark === null ? '' : `<i style="left:${mark}%"></i>`}</div>`;
+  const delta = (change, suffix = 'pts') => change === null ? '<span class="muted">—</span>' : change === 0 ? '<span class="muted">No change</span>'
+    : `<span class="delta ${change > 0 ? 'up' : 'down'}">${icon(change > 0 ? 'arrow-up' : 'arrow-down')}${Math.abs(change)} ${suffix}<span hidden>${change > 0 ? 'up' : 'down'}</span></span>`;
+  const kpis = (label, items) => `<dl class="kpis${items.length === 3 ? ' three' : ''}" style="--n:${items.length}" aria-label="${label}">${items.map(([term, value, note = '']) => `<div><dt>${term}</dt><dd class="big num">${value}</dd><dd>${note}</dd></div>`).join('')}</dl>`;
+  const dateBox = date => `<div class="date-box" aria-hidden="true"><b>${Number(date.slice(8))}</b><span>${dateLabel(date).split(' ').at(-1)}</span></div>`;
+
+  // ---- score timeline ----
+  function examTimeline(exams) {
+    const points = chronologicalScores(exams);
+    if (!points.length) return '<section class="panel"><h2>Average score by test</h2><p class="empty">Averages appear here after students submit a test.</p></section>';
+    const summary = points.map(point => `${dateLabel(point.date)} ${percentage(point.average)}`).join(', ');
+    return `<section class="panel"><div class="panel-head"><h2>Average score by test</h2>${link('All test results', 'completed-exams')}</div>
+      <p class="muted small">Select a test to see every student’s marks</p>
+      <div class="plot" data-timeline role="group" aria-label="${esc(`Average test scores: ${summary}`)}"></div></section>`;
+  }
+
+  function drawTimeline() {
+    const plot = screen.querySelector('[data-timeline]');
+    if (!plot || !plot.clientWidth || plot.dataset.width === String(plot.clientWidth)) return;
+    const exams = batch().completed;
+    const points = exams.map((exam, index) => ({ exam, index, ...examStats([exam]) }))
+      .filter(point => point.average !== null).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
+    const width = plot.clientWidth;
+    const height = plot.clientHeight;
+    plot.dataset.width = width;
+    const left = 42;
+    const top = 24;
+    const step = (width - left) / points.length;
+    const wide = step > 128;
+    const bottom = height - (wide ? 50 : 30);
+    const x = index => left + step * (index + .5);
+    const y = score => bottom - score * (bottom - top) / 100;
+    const line = points.map((point, index) => `${x(index)},${y(point.average)}`).join(' ');
+    plot.innerHTML = `<svg aria-hidden="true">
+      <rect x="${left}" y="${y(practiceThreshold)}" width="${width - left}" height="${bottom - y(practiceThreshold)}" fill="var(--orange-tint)" opacity=".6"/>
+      ${[0, 25, 50, 75, 100].map(tick => `<line x1="${left}" x2="${width}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--line)"/><text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end">${tick}%</text>`).join('')}
+      <text x="${left + 10}" y="${bottom - 10}" style="fill:var(--orange-ink)">Below ${practiceThreshold}%: needs practice</text>
+      <polyline points="${line}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
+      ${points.map((point, index) => `<circle cx="${x(index)}" cy="${y(point.average)}" r="6" fill="${point.average < practiceThreshold ? 'var(--orange)' : 'var(--blue)'}" stroke="var(--surface)" stroke-width="2"/>
+        <text class="v" x="${x(index)}" y="${y(point.average) - 13}" text-anchor="middle">${percentage(point.average)}</text>
+        <text x="${x(index)}" y="${bottom + 20}" text-anchor="middle">${dateLabel(point.exam.date)}</text>
+        ${wide ? `<text x="${x(index)}" y="${bottom + 39}" text-anchor="middle">${esc(point.exam.topic)}</text>` : ''}`).join('')}</svg>
+      ${points.map((point, index) => `<button type="button" style="left:${left + step * index}px;width:${step}px" data-action="exam-results" data-index="${point.index}" aria-label="${esc(`${examName(point.exam)}, average ${percentage(point.average)}`)}"><span class="tip"><b>${esc(point.exam.topic)}</b><br>${percentage(point.average)} average<br>${point.submitted} of ${point.assigned} submitted</span></button>`).join('')}`;
+  }
+
+  // ---- overview ----
+  function followUpOptions() {
+    const group = batch();
+    return topicAverages(group.completed).filter(row => row.average !== null && row.average < practiceThreshold).map(({ topic, average }) => {
+      const exams = group.completed.filter(exam => exam.topic === topic);
+      const recipients = enrolled(group).map(student => student.name).filter(name => {
+        const { average } = examStats(exams, name);
+        return average !== null && average < practiceThreshold;
+      });
+      return { topic, average, recipients };
+    });
+  }
+
+  function followUpItems() {
+    return followUpOptions().map(({ topic, average, recipients }, index) => `<li><div class="row-head"><h3>${esc(topic)}</h3><span class="pill down">${percentage(average)} average</span></div>
+      <p class="muted small">${plural(recipients.length, 'student')} scored below ${practiceThreshold}%</p>${action('Schedule follow-up', 'follow-up', '', index)}</li>`).join('');
+  }
+
+  function attention(group) {
+    const latest = newestFirst(group.completed)[0];
+    const missed = latest ? latest.results.filter(result => result.marks === null) : [];
+    const items = followUpItems() + (missed.length ? `<li><h3>${plural(missed.length, 'student')} missed the latest test</h3><div class="chips">${missed.map(({ student }) => `<button type="button" data-action="student-result" data-source="dashboard" data-student="${esc(student)}">${esc(student)}</button>`).join('')}</div></li>` : '');
+    return `<section class="panel"><h2>Needs your attention</h2>${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${latest ? 'Nothing to follow up. Every topic is on track.' : 'Topics and students to follow up appear here after the first test.'}</p>`}</section>`;
+  }
+
+  function studentRows(group) {
+    const [latest, previous] = newestFirst(group.completed);
+    return enrolled(group).map(({ name }) => {
+      const now = latest ? examStats([latest], name) : { average: null, assigned: 0 };
+      const before = previous ? examStats([previous], name).average : null;
+      return { name, latest: now.average, missed: now.assigned > 0 && now.average === null, average: examStats(group.completed, name).average, change: now.average === null || before === null ? null : now.average - before };
+    });
+  }
+
+  const sorts = {
+    attention: ['Lowest latest score', (a, b) => (a.latest ?? -1) - (b.latest ?? -1) || a.name.localeCompare(b.name)],
+    drop: ['Biggest drop', (a, b) => (a.change ?? 999) - (b.change ?? 999) || a.name.localeCompare(b.name)],
+    top: ['Highest average', (a, b) => (b.average ?? -1) - (a.average ?? -1) || a.name.localeCompare(b.name)],
+    name: ['Name', (a, b) => a.name.localeCompare(b.name)]
+  };
+
+  function studentScoreCharts(group) {
+    const latest = newestFirst(group.completed)[0];
+    const rows = studentRows(group).sort(sorts[state.sort][1]);
+    if (!latest || !rows.length) return '<section class="panel"><h2>Student performance</h2><p class="empty">Student scores appear after the first completed test.</p></section>';
+    const start = state.chartPage * chartPageSize;
+    const shown = rows.slice(start, start + chartPageSize);
+    const control = (label, step, disabled) => `<button type="button" class="action" data-chart-page="${step}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+    return `<section class="panel" aria-label="Student performance"><div class="panel-head"><div><h2>Student performance</h2><p class="muted small">${esc(examName(latest))}, ${dateLabel(latest.date)}</p></div>
+      <label class="pick">Sort by <select id="ct-sort" data-sort>${Object.entries(sorts).map(([key, [label]]) => `<option value="${key}" ${key === state.sort ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
+      <ul class="scores"><li class="cols" aria-hidden="true"><span>Student</span><span class="key"><span><b></b>Latest score</span><span><i></i>Average of all tests</span></span><span class="r">Latest</span><span class="r">Average</span><span class="r">Change</span></li>
+      ${shown.map(row => `<li><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(row.name))}</span>${studentLink(row.name, undefined, 'dashboard')}</div>
+        ${track(row.latest, { mark: row.average, style: tone(row.latest) === 'down' ? 'down' : '' })}
+        <span class="r num">${row.missed ? '<span class="pill down">Missed</span>' : `<b>${percentage(row.latest)}</b>`}</span><span class="r num avg">${percentage(row.average)}</span><span class="r small">${delta(row.change)}</span></li>`).join('')}</ul>
+      <div class="pager"><span class="small muted" aria-live="polite">${start + 1}–${start + shown.length} of ${rows.length} students. Change is from the previous test. Orange is below ${practiceThreshold}%.</span>
+        ${rows.length > chartPageSize ? `<div class="actions">${control('Previous', -1, start === 0)}${control('Next', 1, start + shown.length >= rows.length)}</div>` : ''}</div></section>`;
+  }
+
+  function batchComparison() {
+    const active = activeBatches();
+    if (!active.some(([, group]) => group.completed.length)) return '<section class="panel"><h2>Batch averages</h2><p class="empty">Completed tests will appear here for comparison.</p></section>';
+    return `<section class="panel"><div class="panel-head"><h2>${active.length > 1 ? 'Compare batches' : 'Batch average'}</h2>${active.length > 1 ? link('Compare by topic', 'topic-comparison') : ''}</div>
+      <p class="muted small">Average across the ${sharedExams.length} tests both batches could take</p>
+      <ul class="bars">${active.map(([key, group], index) => {
+        const { average, assigned, submitted } = examStats(group.completed);
+        const current = key === state.batch;
+        return `<li><div class="row-head"><button type="button" class="link-button" data-action="performance-batch" data-index="${index}"${current ? ' aria-current="true"' : ''}>${esc(group.name)}</button><b class="num">${percentage(average)}</b></div>
+          ${track(average, { style: current ? '' : 'soft' })}<p class="muted small panel-copy">${assigned ? `${submitted} of ${assigned} papers submitted` : 'Awaiting results'}</p></li>`;
+      }).join('')}</ul></section>`.replace('tests both batches could take', active.length === 2 ? 'tests shared by both batches' : 'completed tests');
+  }
+
+  function topicResults(exams) {
+    const topics = topicAverages(exams).filter(row => row.average !== null).sort((left, right) => left.average - right.average);
+    if (!topics.length) return '<section class="panel"><h2>Topic mastery</h2><p class="empty">Topic scores appear after students complete a test.</p></section>';
+    return `<section class="panel"><h2>Topic mastery</h2><p class="muted small">Strong is ${strongThreshold}% and above. Below ${practiceThreshold}% needs practice.</p>
+      <ul class="bars">${topics.map(({ topic, average }) => `<li><div class="row-head"><h3>${esc(topic)}</h3><span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span></div>${track(average, { style: tone(average) })}</li>`).join('')}</ul></section>`;
+  }
+
+  function examRows(exams) {
+    if (!exams.length) return '<p class="empty">Results appear here after a test is completed.</p>';
+    return `<ul class="list">${exams.map((exam, index) => {
+      const { average, assigned, submitted } = examStats([exam]);
+      return `<li class="row-head"><div class="id">${dateBox(exam.date)}<div>${link(esc(examName(exam)), 'exam-results', index)}<p class="muted small">${submitted} of ${assigned} submitted</p></div></div>
+        <span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span></li>`;
+    }).join('')}</ul>`;
+  }
+
+  function overview() {
+    const group = batch();
+    const { average, submitted, assigned } = examStats(group.completed);
+    const next = [...group.tests].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+    const [latest, previous] = newestFirst(group.completed);
+    const latestAverage = latest ? examStats([latest]).average : null;
+    const previousAverage = previous ? examStats([previous]).average : null;
+    const invited = count('status', 'Invited');
+    return `<header class="section-head"><div><h1>${esc(group.name)}</h1><p>Mathematics at ${timeLabel(group.time)} · ${plural(joinedCount(), 'student')}${invited ? ` · ${plural(invited, 'invitation')} pending` : ''}</p></div>
+      <div class="actions">${action('Invite students', 'invite')}${action(`${icon('calendar-plus')}Schedule test`, 'schedule', 'primary')}</div></header>
+      ${kpis('Batch summary', [
+        ['Latest test average', percentage(latestAverage), latest ? (previousAverage === null ? esc(latest.topic) : `${delta(latestAverage - previousAverage)} from the previous test`) : 'No tests completed yet'],
+        ['Overall average', percentage(average), `Across ${plural(group.completed.length, 'test')}`],
+        ['Participation', percentage(assigned ? Math.round(100 * submitted / assigned) : null), assigned ? `${submitted} of ${assigned} papers submitted` : 'No papers yet'],
+        ['Next test', next ? dateLabel(next.date) : '—', next ? `${link(esc(next.topic || next.title), 'go-tests')} at ${timeLabel(next.time)}` : 'Nothing scheduled']
+      ])}
+      <div class="grid">${examTimeline(group.completed)}${attention(group)}</div>
+      ${studentScoreCharts(group)}
+      <div class="grid even">${topicResults(group.completed)}${batchComparison()}</div>`;
+  }
+
+  // ---- reports ----
+  function showReport(title, content, backButton = back('Back to overview', 'go-overview')) {
+    show(state.view === 'manage' || state.view === 'licenses' ? 'overview' : state.view, '', `${header(esc(title), backButton)}${content}`);
+    screen.querySelector('.section-head button').focus({ preventScroll: true });
+  }
+
+  function showTopicComparison() {
+    const groups = activeBatches().map(([, group]) => group);
+    const topics = [...new Set(sharedExams.map(exam => exam.topic))];
+    const cell = average => `<td>${average === null ? '—' : `<span class="pill ${tone(average)}">${percentage(average)}</span>`}</td>`;
+    const row = (label, exams) => `<tr><th scope="row">${esc(label)}</th>${groups.map(group => cell(examStats(exams(group)).average)).join('')}</tr>`;
+    showReport('Compare batches', `<section class="panel"><h2>Average score by topic</h2>
+      <p class="muted small">Green is ${strongThreshold}% and above. Orange is below ${practiceThreshold}% and needs practice.</p>
+      <div class="scroll"><table><thead><tr><th scope="col">Topic</th>${groups.map(group => `<th scope="col">${esc(group.name)}</th>`).join('')}</tr></thead>
+      <tbody>${row('All tests', group => group.completed)}${topics.map(topic => row(topic, group => group.completed.filter(exam => exam.topic === topic))).join('')}</tbody></table></div></section>`);
+  }
+
+  function studentLink(student, sourceExam, source) {
+    return `<button type="button" class="link-button name" data-action="student-result" data-student="${esc(student)}"${sourceExam === undefined ? '' : ` data-exam="${sourceExam}"`}${source ? ` data-source="${source}"` : ''}>${esc(student)}</button>`;
+  }
+
+  function showStudentResults() {
+    state.search = '';
+    show('students');
+  }
+
+  function showExamResults(index) {
+    const exam = batch().completed[index];
+    const { average, assigned, submitted } = examStats([exam]);
+    const below = exam.results.filter(({ marks }) => marks !== null && 100 * marks / exam.maxMarks < practiceThreshold).length;
+    const results = [...exam.results].sort((a, b) => (b.marks ?? -1) - (a.marks ?? -1) || a.student.localeCompare(b.student));
+    showReport(examName(exam), `${kpis('Test summary', [['Batch average', percentage(average), dateLabel(exam.date)], ['Submitted', `${submitted}/${assigned}`, `${assigned - submitted} missed`], [`Below ${practiceThreshold}%`, below, below === 1 ? 'student' : 'students']])}
+      <section class="panel"><div class="panel-head"><h2>Student scores</h2><div class="key"><span><b></b>Student</span><span><i></i>Batch average</span></div></div>
+      <ul class="scores four">${results.map(({ student, marks }) => {
+        const score = marks === null ? null : Math.round(100 * marks / exam.maxMarks);
+        return `<li><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student))}</span>${studentLink(student, index)}</div>${track(score, { mark: average, style: tone(score) === 'down' ? 'down' : '' })}
+          <span class="r num">${marks === null ? '' : `${marks}/${exam.maxMarks}`}</span>${marks === null ? '<span class="r"><span class="pill down">Missed</span></span>' : `<b class="r num">${percentage(score)}</b>`}</li>`;
+      }).join('')}</ul></section>`, back('Back to completed tests', 'completed-exams'));
+  }
+
+  function showStudentResult(student, sourceExam, source) {
+    const exams = batch().completed;
+    const { average, assigned, submitted } = examStats(exams, student);
+    const backButton = source === 'dashboard' ? back('Back to overview', 'go-overview')
+      : sourceExam === undefined ? back('Back to students', 'go-students')
+      : back('Back to test results', 'exam-results', Number(sourceExam));
+    showReport(student, `${kpis('Student summary', [['Average score', percentage(average), `Batch average ${percentage(examStats(exams).average)}`], ['Submitted', `${submitted}/${assigned}`, 'tests'], ['Missed', assigned - submitted, assigned - submitted === 1 ? 'test' : 'tests']])}
+      <section class="panel"><div class="panel-head"><h2>Results by test</h2><div class="key"><span><b></b>${esc(student.split(' ')[0])}</span><span><i></i>Batch average</span></div></div>
+      ${exams.length ? `<ul class="scores four">${exams.map((exam, index) => {
+        const result = exam.results.find(row => row.student === student);
+        const score = result?.marks == null ? null : Math.round(100 * result.marks / exam.maxMarks);
+        const batchAverage = examStats([exam]).average;
+        return `<li><div>${link(esc(exam.topic), 'exam-results', index).replace('link-button', 'link-button name')}<p class="muted small">${dateLabel(exam.date)}</p></div>${track(score, { mark: batchAverage, style: tone(score) === 'down' ? 'down' : '' })}
+          <span class="r num">${score === null ? '' : `${result.marks}/${exam.maxMarks}`}</span>${score === null ? `<span class="r"><span class="pill down">${result ? 'Missed' : 'Not assigned'}</span></span>` : `<b class="r num">${percentage(score)}</b>`}</li>`;
+      }).join('')}</ul>` : '<p class="empty">Results appear after the first completed test.</p>'}</section>`, backButton);
+  }
+
+  // ---- batch pages ----
+  function students() {
+    return `${header('Students', action(`${icon('user-plus')}Invite students`, 'invite', 'primary'))}
+      <section class="panel" aria-label="Batch roster"><div class="panel-head">
+        <div class="seg" role="group" aria-label="Filter by invitation status">${['All', 'Joined', 'Invited'].map(filter => `<button type="button" data-filter="${filter}" aria-pressed="${state.rosterFilter === filter}">${filter} ${filter === 'All' ? batch().roster.length : count('status', filter)}</button>`).join('')}</div>
+        <input type="search" id="ct-search" data-search placeholder="Find a student" aria-label="Find a student" value="${esc(state.search)}"></div>
+      <div data-roster>${rosterList()}</div></section>`;
+  }
+
+  function rosterList() {
+    const term = state.search.trim().toLowerCase();
+    const roster = batch().roster.filter(student => (state.rosterFilter === 'All' || student.status === state.rosterFilter) && student.name.toLowerCase().includes(term));
+    const start = state.page * pageSize;
+    if (!roster.length) return `<p class="empty">${term ? 'No student matches that name.' : 'No students in this view.'}</p>`;
+    return `<ul class="list">${roster.slice(start, start + pageSize).map(student => {
+      const joinedStudent = student.status === 'Joined';
+      const { average, assigned, submitted } = examStats(batch().completed, student.name);
+      return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student.name))}</span><div>${joinedStudent ? studentLink(student.name) : `<h3>${esc(student.name)}</h3>`}
+        <p class="muted small">${joinedStudent ? `${accessLabel(student)}${assigned ? ` · ${submitted} of ${assigned} tests submitted` : ''}` : 'Waiting to accept the invitation'}</p></div></div>
+        ${joinedStudent ? (average === null ? '<span class="muted">No scores yet</span>' : `<span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span>`) : '<span class="pill">Invited</span>'}</li>`;
+    }).join('')}</ul>${roster.length > pageSize ? `<div class="pager"><span class="small muted">${start + 1}–${Math.min(start + pageSize, roster.length)} of ${roster.length}</span><div class="actions"><button type="button" class="action" data-page="-1" ${state.page === 0 ? 'disabled' : ''}>Previous</button><button type="button" class="action" data-page="1" ${start + pageSize >= roster.length ? 'disabled' : ''}>Next</button></div></div>` : ''}`;
+  }
+
+  function tests() {
+    const { tests, completed } = batch();
+    const upcoming = tests.map((test, index) => ({ test, index })).sort((a, b) => (a.test.date + a.test.time).localeCompare(b.test.date + b.test.time));
+    return `${header('Tests', action(`${icon('calendar-plus')}Schedule test`, 'schedule', 'primary'))}<div class="stack"><section class="panel"><h2>Upcoming</h2>
+      ${upcoming.length ? `<ul class="list">${upcoming.map(({ test, index }) => `<li class="row-head"><div class="id">${dateBox(test.date)}<div><h3>${esc(test.title)}</h3><p class="muted small">${timeLabel(test.time)} · ${test.duration} min · ${plural(test.questions.length, 'question')} · ${audienceLabel(test)}</p></div></div>${link('Questions and answers', 'test-details', index)}</li>`).join('')}</ul>` : '<p class="empty">Schedule the first test for this batch.</p>'}</section>
+      <section class="panel"><h2>Completed</h2>${examRows(completed)}</section></div>`;
+  }
+
+  function progress() {
+    const items = followUpItems();
+    return `${header('Progress')}<div class="grid">${topicResults(batch().completed)}<section class="panel"><h2>Suggested follow-ups</h2>
+      ${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${batch().completed.length ? 'Every tested topic is on track.' : 'Suggestions appear after test results are available.'}</p>`}</section></div>`;
+  }
+
+  function manage() {
+    const rows = Object.values(batches).map((group, index) => ({ group, index }));
+    const active = rows.filter(({ group }) => !group.archived);
+    const archived = rows.filter(({ group }) => group.archived);
+    return `${header('Batches', action(`${icon('plus')}Create batch`, 'create-batch', 'primary'), '')}
+      ${active.length ? `<div class="grid even">${active.map(({ group, index }) => {
+        const { average } = examStats(group.completed);
+        return `<section class="panel"><div class="panel-head"><h2>${esc(group.name)}</h2><b class="num">${average === null ? '' : `${percentage(average)} average`}</b></div>
+          <p class="muted panel-copy">Mathematics at ${timeLabel(group.time)} · ${plural(enrolled(group).length, 'student')} · ${plural(group.tests.length, 'upcoming test')}</p>
+          <div class="actions wide">${action('Open batch', 'open-batch', '', index)}${link('Edit', 'edit-batch', index)}${link('Archive', 'archive-batch', index)}</div></section>`;
+      }).join('')}</div>` : '<section class="panel"><p class="empty">Create a batch to start scheduling tests.</p></section>'}
+      ${archived.length ? `<section class="panel"><h2>Archived</h2><ul class="list">${archived.map(({ group, index }) => `<li class="row-head"><h3>${esc(group.name)}</h3>${link('Restore', 'restore-batch', index)}</li>`).join('')}</ul></section>` : ''}`;
+  }
+
+  function licenses() {
+    const waiting = activeBatches().reduce((sum, [, group]) => sum + eligibleForSeat(group).length, 0);
+    return `${header('Licenses', action('Assign seats', 'assign-seats', 'primary'), '')}
+      ${kpis('Seat balances', [['Purchased', license.purchased, 'seats'], ['Assigned', license.assigned.size, 'to students'], ['Available', availableSeats(), plural(waiting, 'student') + ' waiting']])}
+      <section class="panel"><h2>Access by batch</h2><p class="muted small">One seat covers a student’s tests in all your batches. Students with their own plan don’t need one.</p>
+      <ul class="bars">${activeBatches().map(([, group]) => {
+        const all = enrolled(group);
+        const own = all.filter(student => student.personalPlan).length;
+        const sponsored = all.filter(student => license.assigned.has(student.id) && !student.personalPlan).length;
+        return `<li><div class="row-head"><h3>${esc(group.name)}</h3><b class="num">${own + sponsored} of ${all.length} have access</b></div>${track(all.length ? 100 * (own + sponsored) / all.length : 0)}
+          <p class="muted small panel-copy">${plural(sponsored, 'sponsored seat')} · ${plural(own, 'existing plan')} · ${eligibleForSeat(group).length} waiting</p></li>`;
+      }).join('')}</ul>${activeBatches().length ? '' : '<p class="empty">Create a batch and invite students to assign seats.</p>'}</section>
+      <section class="cta"><div><h2>Need more seats?</h2><p>Add seats to the shared pool, then assign them in any batch.</p></div>${action('Buy bulk licenses', 'buy-seats')}</section>`;
+  }
+
+  const views = { overview, students, tests, progress, manage, licenses };
+
+  function render(content) {
+    const active = activeBatches();
+    picker.innerHTML = active.length ? active.map(([key, group]) => `<option value="${key}">${esc(group.name)}</option>`).join('') : '<option>No active batches</option>';
+    picker.disabled = active.length === 0;
+    if (active.length) picker.value = state.batch;
+    nav.querySelectorAll('button').forEach(button => {
+      if (button.dataset.view === state.view) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    const globalView = state.view === 'manage' || state.view === 'licenses';
+    screen.innerHTML = content ?? (batch() || globalView ? views[state.view]() : `${header('Get started', action('Create batch', 'create-batch', 'primary'), '')}<section class="panel"><h2>Your teaching workspace</h2><p class="panel-copy muted">Create or restore a batch to manage students, schedule tests, and see results.</p></section>`);
+    drawTimeline();
+  }
+
+  function saveView() {
+    window.openai?.setWidgetState?.({ modelContent: { batch: state.batch, view: state.view }, privateContent: null })?.catch(() => {});
+  }
+
+  function loadView(saved) {
+    if (!saved || !Object.hasOwn(batches, saved.batch) || batches[saved.batch].archived || !Object.hasOwn(views, saved.view)) return;
+    if (state.batch === saved.batch && state.view === saved.view) return;
+    Object.assign(state, { batch: saved.batch, view: saved.view, page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
+    render();
+  }
+
+  function show(view, message = '', content) {
+    state.view = view;
+    notice.textContent = message;
+    notice.hidden = !message;
+    render(content);
+    window.scrollTo(0, 0);
+    saveView();
+  }
+
+  function selectBatch(key, view = 'overview') {
+    Object.assign(state, { batch: key, page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
+    show(view);
+  }
+
+  function bindConfirmation(form, button, onValid) {
+    const confirm = () => {
+      if (form.reportValidity()) onValid(new FormData(form));
+    };
+    button.addEventListener('click', confirm);
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.target.matches('input[type="text"], input:not([type]), input[type="number"]')) {
+        event.preventDefault();
+        confirm();
+      }
+    });
+  }
+
+  function openDialog(title, fields, submitLabel, onSubmit) {
+    dialog.innerHTML = `<div class="panel-head"><h2 id="ct-dialog-title">${title}</h2><button type="button" class="link-button" data-close>Close</button></div>
+      ${onSubmit ? `<form class="fields">${fields}<div class="actions"><button type="button" class="action primary" data-confirm>${submitLabel}</button></div></form>` : fields}`;
+    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+    if (onSubmit) {
+      const form = dialog.querySelector('form');
+      bindConfirmation(form, form.querySelector('[data-confirm]'), data => {
+        dialog.close();
+        onSubmit(data);
+      });
+    }
+    dialog.showModal();
+  }
+
+  function invite() {
+    openDialog('Invite a student', `<p class="muted">Existing students can accept with their Competo account. New students can register from the invitation.</p>
+      <label>Student email or phone<input name="contact" required maxlength="80" autocomplete="off" placeholder="student@example.com"></label>`, 'Send invitation', data => {
+      const contact = data.get('contact').trim();
+      if (!contact) return show('students', 'Enter a student email or phone number.');
+      if (batch().roster.some(student => student.name.toLowerCase() === contact.toLowerCase())) return show('students', 'This student is already on the roster.');
+      batch().roster.unshift({ name: contact, status: 'Invited' });
+      state.rosterFilter = 'Invited';
+      state.page = 0;
+      show('students', 'Invitation added to the roster.');
+    });
+  }
+
+  function studentChoices(students, preselected = new Set()) {
+    return students.map(({ id, name }) => `<label class="choice-row"><input type="checkbox" name="recipient" value="${esc(id)}" ${preselected.has(name) ? 'checked' : ''}>${esc(name)}</label>`).join('');
+  }
+
+  function editBatch(key) {
+    const existing = batches[key];
+    show('manage', '', `${header(existing ? 'Edit batch' : 'Create batch', back('Back to batches', 'go-manage'), '')}
+      <section class="panel"><h2>Batch details</h2><form class="fields" data-batch-form><div class="form-grid">
+        <label>Batch name<input name="name" value="${esc(existing?.name ?? '')}" placeholder="Batch 3 – Weekend" maxlength="55" required></label>
+        <label>Class time<input type="time" name="time" value="${existing?.time ?? '08:00'}" required></label></div>
+        <p class="form-error" role="alert" data-batch-error hidden>Enter a batch name.</p>
+        <div class="actions"><button type="button" class="action primary" data-save-batch>${existing ? 'Save changes' : 'Create batch'}</button></div></form></section>`);
+    const form = screen.querySelector('[data-batch-form]');
+    const nameField = form.elements.namedItem('name');
+    const error = form.querySelector('[data-batch-error]');
+    nameField.addEventListener('input', () => { error.hidden = true; });
+    bindConfirmation(form, form.querySelector('[data-save-batch]'), data => {
+      const name = data.get('name').trim();
+      if (!name) { error.hidden = false; nameField.focus(); return; }
+      const time = data.get('time');
+      if (existing) Object.assign(existing, { name, time });
+      else {
+        const id = `batch-${nextBatchId++}`;
+        batches[id] = { name, time, roster: [], tests: [], completed: [] };
+        if (!batch()) state.batch = id;
+      }
+      show('manage', existing ? 'Batch details saved.' : 'Batch created.');
+    });
+    nameField.focus();
+  }
+
+  function archiveBatch(key) {
+    const group = batches[key];
+    openDialog('Archive batch', `<p class="panel-copy">Archive <strong>${esc(group.name)}</strong>? You can restore it from Batches.</p>`, 'Archive batch', () => {
+      group.archived = true;
+      if (key === state.batch) Object.assign(state, { batch: activeBatches()[0]?.[0] ?? null, page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
+      show('manage', 'Batch archived.');
+    });
+  }
+
+  function buySeats(onPurchase = () => show('licenses', 'Demo purchase added seats to the shared pool.')) {
+    openDialog('Buy bulk licenses', `<p class="muted">Add seats to your shared pool for assignment across batches.</p>
+      <label>Number of seats<input type="number" name="seats" value="10" min="1" max="1000" required></label>`, 'Simulate purchase', data => {
+      license.purchased += Number(data.get('seats'));
+      onPurchase();
+    });
+  }
+
+  function assignSeats() {
+    const groups = activeBatches();
+    const toLicenses = back('Back to licenses', 'go-licenses');
+    if (!groups.length) {
+      show('licenses', '', `${header('Assign seats', toLicenses, '')}<section class="panel"><h2>Choose a batch</h2><p class="panel-copy muted">Create a batch and invite students before assigning seats.</p></section>`);
+      return;
+    }
+    show('licenses', '', `${header('Assign seats', toLicenses, '')}<section class="panel"><div class="panel-head"><h2>Assign from shared pool</h2><button type="button" class="action" data-buy-more>Buy more seats</button></div>
+      <p class="muted small panel-copy" data-seat-balance aria-live="polite"></p><form class="fields" data-seat-form>
+      <label>Batch<select name="batch">${groups.map(([key, group]) => `<option value="${key}" ${key === state.batch ? 'selected' : ''}>${esc(group.name)}</option>`).join('')}</select></label>
+      <fieldset class="student-picker"><legend>Students waiting for a seat</legend><p class="muted small" data-seat-selection aria-live="polite"></p><div class="choice-list" data-seat-candidates></div></fieldset>
+      <p class="form-error" role="alert" data-seat-error hidden></p><div class="actions"><button type="button" class="action primary" data-confirm-seats>Assign selected seats</button></div>
+      </form></section>`);
+    const form = screen.querySelector('[data-seat-form]');
+    const batchField = form.elements.namedItem('batch');
+    const candidates = form.querySelector('[data-seat-candidates]');
+    const confirm = form.querySelector('[data-confirm-seats]');
+    const error = form.querySelector('[data-seat-error]');
+    const refresh = () => {
+      const selected = candidates.querySelectorAll('input:checked').length;
+      screen.querySelector('[data-seat-balance]').textContent = `${availableSeats()} ${availableSeats() === 1 ? 'seat' : 'seats'} available across your batches`;
+      form.querySelector('[data-seat-selection]').textContent = `${selected} selected`;
+      confirm.disabled = selected === 0;
+      error.hidden = true;
+    };
+    const displayCandidates = () => {
+      const students = eligibleForSeat(batches[batchField.value]);
+      candidates.innerHTML = students.length ? studentChoices(students) : '<p class="muted small">Everyone in this batch has access or is waiting to join.</p>';
+      refresh();
+    };
+    batchField.addEventListener('change', displayCandidates);
+    candidates.addEventListener('change', refresh);
+    screen.querySelector('[data-buy-more]').addEventListener('click', () => buySeats(refresh));
+    bindConfirmation(form, confirm, data => {
+      const group = batches[data.get('batch')];
+      const selected = new Set(data.getAll('recipient'));
+      const students = eligibleForSeat(group).filter(student => selected.has(student.id));
+      if (students.length > availableSeats()) {
+        error.textContent = `${students.length} students selected. ${availableSeats()} ${availableSeats() === 1 ? 'seat is' : 'seats are'} available.`;
+        error.hidden = false;
+        return;
+      }
+      students.forEach(student => license.assigned.add(student.id));
+      show('licenses', `${students.length} ${students.length === 1 ? 'seat' : 'seats'} assigned in ${group.name}.`);
+    });
+    displayCandidates();
+    batchField.focus();
+  }
+
+  function questionList(questions) {
+    if (!questions.length) return '<p class="muted panel-copy">Choose a topic or add a question to preview the test.</p>';
+    return `<ol class="question-list">${questions.map(question => `<li><h3>${esc(question.prompt)}</h3>
+      ${question.source === 'Teacher' ? '<span class="pill">Your question</span>' : ''}
+      <ol class="answer-options">${question.options.map((option, index) => `<li ${index === question.answer ? 'class="correct-answer"' : ''}>${esc(option)}${index === question.answer ? ' · Correct answer' : ''}</li>`).join('')}</ol></li>`).join('')}</ol>`;
+  }
+
+  function schedule(followUp) {
+    const group = batch();
+    const students = enrolled(group);
+    const teacherQuestions = [];
+    const answerLetters = ['A', 'B', 'C', 'D'];
+    show('tests', '', `${header('Schedule a test', back('Back to tests', 'go-tests'))}
+      <div class="grid even"><section class="panel"><h2>Test setup</h2><form class="form-grid fields" data-test-setup>
+        <label>Test type<select name="kind"><option>Topic test</option><option>Mock exam</option></select></label>
+        <label data-topic-field>Topic<select name="topic" required><option value="">Select a topic</option>${Object.keys(questionBank).map(topic => `<option ${topic === followUp?.topic ? 'selected' : ''}>${esc(topic)}</option>`).join('')}</select></label>
+        <label class="span-form">Test name (optional)<input name="title" placeholder="Name from the selected topic" maxlength="70"></label>
+        <label>Test date<input type="date" name="date" value="2027-01-22" required></label>
+        <label>Start time<input type="time" name="time" value="${group.time}" required></label>
+        <label>Duration in minutes<input type="number" name="duration" min="5" max="360" value="45" required></label>
+        <label>Release results<select name="release"><option>After the test</option><option>Manually</option></select></label>
+        <label class="span-form">Send to<select name="audience"><option>Whole batch</option><option ${followUp ? 'selected' : ''}>Selected students</option></select></label>
+        <fieldset class="student-picker span-form" data-student-picker ${followUp ? '' : 'disabled hidden'}><legend>Select students</legend>
+          <p class="muted small" data-recipient-count aria-live="polite"></p><div class="choice-list">${students.length ? studentChoices(students, new Set(followUp?.recipients)) : '<p class="muted small">Invite students to this batch and have them join to select individual recipients.</p>'}</div>
+        </fieldset>
+      </form></section>
+      <section class="panel"><div class="panel-head"><h2>Test questions</h2><button type="button" class="action" data-add-question>Add your own question</button></div>
+        <p class="muted small panel-copy" data-question-count aria-live="polite"></p>
+        <form class="fields editor-section" data-question-editor hidden>
+          <h3>New multiple-choice question</h3><label>Question<textarea name="prompt" rows="2" maxlength="400" required></textarea></label>
+          <div class="form-grid">${answerLetters.map(letter => `<label>Option ${letter}<input name="option${letter}" maxlength="160" required></label>`).join('')}</div>
+          <label>Correct option<select name="answer" required><option value="">Select the correct option</option>${answerLetters.map((letter, index) => `<option value="${index}">${letter}</option>`).join('')}</select></label>
+          <div class="actions"><button type="button" class="action primary" data-save-question>Add to test</button><button type="button" class="action" data-cancel-question>Cancel</button></div>
+          <p class="form-error" role="alert" data-question-error hidden></p>
+        </form>
+        <div data-added-questions></div>
+        <details class="editor-section paper-preview" data-paper-preview><summary>Preview questions &amp; answers</summary><div data-paper></div></details>
+      </section></div>
+      <div class="editor-footer"><button type="button" class="action primary" data-save-test>Schedule test</button><p class="form-error" role="alert" data-test-error hidden></p></div>`);
+
+    const setup = screen.querySelector('[data-test-setup]');
+    const topic = setup.elements.namedItem('topic');
+    const kind = setup.elements.namedItem('kind');
+    const audience = setup.elements.namedItem('audience');
+    const studentPicker = setup.querySelector('[data-student-picker]');
+    const addButton = screen.querySelector('[data-add-question]');
+    const editor = screen.querySelector('[data-question-editor]');
+    const questionError = editor.querySelector('[data-question-error]');
+    const testError = screen.querySelector('[data-test-error]');
+    const preview = screen.querySelector('[data-paper-preview]');
+    const added = screen.querySelector('[data-added-questions]');
+    const bankQuestions = () => kind.value === 'Topic test' ? (questionBank[topic.value] ?? []) : Object.values(questionBank).map(questions => questions[0]);
+    const defaultTitle = () => kind.value === 'Mock exam' ? 'Mathematics Mock Exam' : `${topic.value} Topic Test`;
+    const updateRecipients = () => {
+      const isSelection = audience.value === 'Selected students';
+      studentPicker.hidden = !isSelection;
+      studentPicker.disabled = !isSelection;
+      studentPicker.querySelector('[data-recipient-count]').textContent = `${studentPicker.querySelectorAll('input:checked').length} selected`;
+      testError.hidden = true;
+    };
+
+    const updatePaper = () => {
+      const fromBank = bankQuestions();
+      setup.querySelector('[data-topic-field]').hidden = kind.value === 'Mock exam';
+      topic.disabled = kind.value === 'Mock exam';
+      setup.elements.namedItem('title').placeholder = topic.disabled || topic.value ? defaultTitle() : 'Name from the selected topic';
+      screen.querySelector('[data-question-count]').textContent = `${fromBank.length} from Competo · ${teacherQuestions.length} of your own`;
+      preview.querySelector('[data-paper]').innerHTML = questionList([...fromBank, ...teacherQuestions]);
+      added.innerHTML = teacherQuestions.length ? `<ul class="list" aria-label="Your questions">${teacherQuestions.map((question, index) => `<li><div class="row-head"><h3>${esc(question.prompt)}</h3><button type="button" class="link-button" data-remove-question="${index}">Remove</button></div></li>`).join('')}</ul>` : '';
+      testError.hidden = true;
+    };
+
+    const closeQuestionEditor = () => {
+      editor.reset();
+      editor.hidden = true;
+      questionError.hidden = true;
+      addButton.disabled = false;
+      testError.hidden = true;
+    };
+
+    topic.addEventListener('change', updatePaper);
+    kind.addEventListener('change', updatePaper);
+    audience.addEventListener('change', updateRecipients);
+    studentPicker.addEventListener('change', updateRecipients);
+    addButton.addEventListener('click', () => {
+      editor.hidden = false;
+      addButton.disabled = true;
+      editor.elements.namedItem('prompt').focus();
+    });
+    editor.querySelector('[data-cancel-question]').addEventListener('click', () => {
+      closeQuestionEditor();
+      addButton.focus();
+    });
+    bindConfirmation(editor, editor.querySelector('[data-save-question]'), data => {
+      const prompt = data.get('prompt').trim();
+      const options = answerLetters.map(letter => data.get(`option${letter}`).trim());
+      if (!prompt || options.includes('') || new Set(options.map(option => option.toLowerCase())).size !== options.length) {
+        questionError.textContent = 'Enter a question and four different answer options.';
+        questionError.hidden = false;
+        return;
+      }
+      teacherQuestions.push({ prompt, options, answer: Number(data.get('answer')), source: 'Teacher' });
+      closeQuestionEditor();
+      updatePaper();
+      preview.open = true;
+      preview.querySelector('summary').focus();
+    });
+    added.addEventListener('click', event => {
+      const remove = event.target.closest('[data-remove-question]');
+      if (!remove) return;
+      teacherQuestions.splice(Number(remove.dataset.removeQuestion), 1);
+      updatePaper();
+      (added.querySelector('[data-remove-question]') ?? addButton).focus();
+    });
+    bindConfirmation(setup, screen.querySelector('[data-save-test]'), data => {
+      if (!editor.hidden) {
+        testError.textContent = 'Add the question to the test or cancel it before scheduling.';
+        testError.hidden = false;
+        return;
+      }
+      const selected = new Set(data.getAll('recipient'));
+      const recipients = data.get('audience') === 'Selected students'
+        ? students.filter(student => selected.has(student.id)).map(student => student.name)
+        : null;
+      if (recipients && !recipients.length) {
+        testError.textContent = 'Select at least one student or choose the whole batch.';
+        testError.hidden = false;
+        return;
+      }
+      const questions = [...bankQuestions(), ...teacherQuestions];
+      group.tests.push({ title: data.get('title').trim() || defaultTitle(), kind: data.get('kind'), topic: data.get('topic'), date: data.get('date'), time: data.get('time'), duration: Number(data.get('duration')), release: data.get('release'), questions, recipients });
+      show('tests', 'Test scheduled.');
+    });
+    updatePaper();
+    updateRecipients();
+    topic.focus();
+  }
+
+  const actions = {
+    'go-overview': () => {
+      show('overview');
+      nav.querySelector('[data-view="overview"]').focus({ preventScroll: true });
+    },
+    'go-tests': () => show('tests'),
+    'go-students': () => show('students'),
+    'go-manage': () => show('manage'),
+    'go-licenses': () => show('licenses'),
+    'performance-batch': index => {
+      selectBatch(activeBatches()[index][0]);
+      screen.querySelector('[data-action="performance-batch"][aria-current]')?.focus({ preventScroll: true });
+    },
+    'topic-comparison': showTopicComparison,
+    'completed-exams': () => showReport('Completed tests', `<section class="panel"><h2>Averages and submissions</h2>${examRows(batch().completed)}</section>`),
+    'exam-results': showExamResults,
+    'student-results': showStudentResults,
+    'student-result': (_, button) => showStudentResult(button.dataset.student, button.dataset.exam, button.dataset.source),
+    invite,
+    schedule: () => schedule(),
+    'follow-up': index => schedule(followUpOptions()[index]),
+    'create-batch': () => editBatch(),
+    'edit-batch': index => editBatch(Object.keys(batches)[index]),
+    'open-batch': index => selectBatch(Object.keys(batches)[index]),
+    'archive-batch': index => archiveBatch(Object.keys(batches)[index]),
+    'restore-batch': index => {
+      const key = Object.keys(batches)[index];
+      batches[key].archived = false;
+      if (!batch()) state.batch = key;
+      show('manage', 'Batch restored.');
+    },
+    'buy-seats': () => buySeats(),
+    'assign-seats': assignSeats,
+    'test-details': index => {
+      const test = batch().tests[index];
+      show('tests', '', `${header(esc(test.title), back('Back to tests', 'go-tests'))}
+        <section class="panel"><div class="panel-head"><h2>Questions &amp; answers</h2><span class="pill">Teacher preview</span></div>
+        <p class="muted small panel-copy">${test.topic ? `${esc(test.topic)} · ` : ''}${test.kind} · ${dateLabel(test.date)} at ${timeLabel(test.time)} · ${test.duration} min</p>
+        <p class="muted small panel-copy">Audience · ${audienceLabel(test)}${test.recipients ? ` · ${test.recipients.map(esc).join(', ')}` : ''}</p>
+        <p class="muted small panel-copy">Results release · ${esc(test.release)}</p>${questionList(test.questions)}</section>`);
+      screen.querySelector('[data-action="go-tests"]').focus();
+    }
+  };
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.view) show(button.dataset.view);
+    if (button.dataset.action) actions[button.dataset.action](Number(button.dataset.index), button);
+    if (button.dataset.filter) {
+      state.rosterFilter = button.dataset.filter;
+      state.page = 0;
+      render();
+      screen.querySelector(`[data-filter="${state.rosterFilter}"]`).focus();
+    }
+    if (button.dataset.page) {
+      state.page += Number(button.dataset.page);
+      render();
+      const repeat = screen.querySelector(`[data-page="${button.dataset.page}"]:enabled`);
+      (repeat ?? screen.querySelector('[data-page]:enabled'))?.focus();
+    }
+    if (button.dataset.chartPage) {
+      state.chartPage += Number(button.dataset.chartPage);
+      render();
+      const repeat = screen.querySelector(`[data-chart-page="${button.dataset.chartPage}"]:enabled`);
+      (repeat ?? screen.querySelector('[data-chart-page]:enabled'))?.focus({ preventScroll: true });
+    }
+  });
+
+  picker.addEventListener('change', () => selectBatch(picker.value, ['students', 'tests', 'progress'].includes(state.view) ? state.view : 'overview'));
+  screen.addEventListener('change', event => {
+    if (!event.target.matches('[data-sort]')) return;
+    Object.assign(state, { sort: event.target.value, chartPage: 0 });
+    render();
+    screen.querySelector('[data-sort]').focus({ preventScroll: true });
+  });
+  screen.addEventListener('input', event => {
+    if (!event.target.matches('[data-search]')) return;
+    Object.assign(state, { search: event.target.value, page: 0 });
+    screen.querySelector('[data-roster]').innerHTML = rosterList();
+  });
+  new ResizeObserver(drawTimeline).observe(screen);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawTimeline);
+  window.addEventListener('openai:set_globals', event => loadView(event.detail?.globals?.widgetState?.modelContent));
+  render();
+  loadView(window.openai?.widgetState?.modelContent);
+})();
+</script></body></html>

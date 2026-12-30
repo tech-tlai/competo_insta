@@ -157,6 +157,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.filters button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--quiet);font-size:14px;font-weight:600}.filters button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);color:var(--blue)}
 .parent-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:14px}
 @media(max-width:460px){.pill+.pill.parent{display:none}}
+
+.kpis .big small{font-size:18px;font-weight:650;letter-spacing:0;color:var(--quiet)}.key svg.line{width:26px;height:10px}.plot .missed{fill:var(--orange-ink);font-weight:650}
+.scores.topics>li{grid-template-columns:minmax(170px,1fr) minmax(80px,1.8fr) 52px 122px 150px;padding-block:9px}.scores.topics .last{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:2px 14px}
+@media(max-width:900px){.scores.topics>li{grid-template-columns:minmax(0,1fr) auto auto}.scores.topics .last{grid-row:3;grid-column:1/-1;justify-content:space-between}.scores.topics .last:empty{display:none}}
+.trend-id{flex-wrap:wrap}.trend-id h2{white-space:nowrap}@media(max-width:600px){.panel-head:has(.trend-id)+p{margin-top:8px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
@@ -415,6 +420,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   }
 
   function drawTimeline() {
+    drawTrend();
     const plot = screen.querySelector('[data-timeline]');
     if (!plot || !plot.clientWidth || plot.dataset.width === String(plot.clientWidth)) return;
     const exams = batch().completed;
@@ -697,20 +703,114 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       }).join('')}</ul></section>`, back('Back to completed tests', 'completed-exams'));
   }
 
-  function studentRepeats(student) {
-    const rows = latestByTopic(batch()).map(({ topic, tests }) => ({ topic, tests, scores: tests.map(test => studentScore(test.exam, student)) }))
-      .filter(({ tests, scores }) => tests.length > 1 && scores.some(({ score, missed }) => score !== null || missed));
+  // ---- one student ----
+  // Every test the student was given, oldest first, with the batch average beside it.
+  const studentTests = student => batch().completed.map((exam, index) => ({ exam, index, batch: examStats([exam]).average, ...studentScore(exam, student) }))
+    .filter(test => test.score !== null || test.missed).sort((left, right) => left.exam.date.localeCompare(right.exam.date));
+  const mean = values => Math.round(values.reduce((total, value) => total + value, 0) / values.length);
+
+  // Compares the latest three scores with the ones before, and the batch on those same tests.
+  function recentTrend(tests) {
+    const taken = tests.filter(test => test.score !== null);
+    const size = Math.min(3, Math.floor(taken.length / 2));
+    if (!size) return null;
+    const now = taken.slice(-size);
+    const before = taken.slice(-2 * size, -size);
+    const average = mean(now.map(test => test.score));
+    const change = average - mean(before.map(test => test.score));
+    return { size, average, change, batchChange: mean(now.map(test => test.batch)) - mean(before.map(test => test.batch)) };
+  }
+
+  function studentRank(student) {
+    const averages = batch().roster.filter(row => row.status !== 'Invited').map(({ name }) => ({ name, average: examStats(batch().completed, name).average })).filter(row => row.average !== null);
+    const own = averages.find(row => row.name === student);
+    if (!own) return null;
+    return { place: 1 + averages.filter(row => row.average > own.average).length, tied: averages.filter(row => row.average === own.average).length > 1, total: averages.length };
+  }
+
+  function studentKpis(student, tests) {
+    const exams = batch().completed;
+    const { average, assigned, submitted } = examStats(exams, student);
+    const gap = average === null ? null : average - examStats(exams).average;
+    const trend = recentTrend(tests);
+    const rank = studentRank(student);
+    return kpis('Overall performance', [
+      ['Overall average', percentage(average), gap === null ? 'No scores yet' : gap === 0 ? 'Same as the batch' : `${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'pt' : 'pts'} ${gap > 0 ? 'above' : 'below'} the batch`],
+      [trend ? `Last ${trend.size === 1 ? 'test' : `${trend.size} tests`}` : 'Recent tests', trend ? percentage(trend.average) : '—', trend ? `${delta(trend.change)} <span class="muted">vs the ${trend.size === 1 ? 'one' : trend.size} before</span>` : 'Needs two scores'],
+      ['Rank in batch', rank ? `${rank.place}<small> of ${rank.total}</small>` : '—', rank ? `${rank.tied ? 'Tied, by' : 'By'} average score` : 'No scores yet'],
+      ['Tests submitted', `${submitted}<small> of ${assigned}</small>`, assigned === submitted ? 'None missed' : `${assigned - submitted} missed`]
+    ]);
+  }
+
+  function trendPanel(student, tests) {
+    const taken = tests.filter(test => test.score !== null);
+    if (!taken.length) return '<section class="panel"><h2>Performance trend</h2><p class="empty">The trend appears after the first submitted test.</p></section>';
+    const trend = recentTrend(tests);
+    const moved = change => change === 0 ? 'didn’t change' : `went ${change > 0 ? 'up' : 'down'} ${Math.abs(change)} ${Math.abs(change) === 1 ? 'pt' : 'pts'}`;
+    const verdict = trend && (trend.change - trend.batchChange >= 3 ? ['up', 'Gaining on the batch'] : trend.change - trend.batchChange <= -3 ? ['down', 'Falling behind the batch'] : ['', 'In line with the batch']);
+    const summary = tests.map(test => `${dateLabel(test.exam.date)} ${test.score === null ? 'missed' : percentage(test.score)}, batch ${percentage(test.batch)}`).join('; ');
+    return `<section class="panel"><div class="panel-head"><div class="id trend-id"><h2>Performance trend</h2>${verdict ? `<span class="pill ${verdict[0]}">${verdict[1]}</span>` : ''}</div>
+        <div class="key"><span><svg class="line" viewBox="0 0 26 10" aria-hidden="true"><path d="M0 5h26" stroke="var(--blue)" stroke-width="2.5"/><circle cx="13" cy="5" r="4" fill="var(--blue)"/></svg>${esc(student.split(' ')[0])}</span><span><svg class="line" viewBox="0 0 26 10" aria-hidden="true"><path d="M0 5h26" stroke="var(--quiet)" stroke-width="2" stroke-dasharray="5 4"/></svg>Batch average</span></div></div>
+      <p class="muted small">${trend ? `Average of the last ${trend.size === 1 ? 'test' : `${trend.size} tests`} ${moved(trend.change)}. On the same tests, the batch ${moved(trend.batchChange)}.` : 'Another score is needed to show a trend.'}<span data-trend-note></span></p>
+      <div class="plot" data-trend data-student="${esc(student)}" role="group" aria-label="${esc(`${student}, score by test: ${summary}`)}"></div></section>`;
+  }
+
+  function drawTrend() {
+    const plot = screen.querySelector('[data-trend]');
+    if (!plot || !plot.clientWidth || plot.dataset.width === String(plot.clientWidth)) return;
+    const all = studentTests(plot.dataset.student);
+    const width = plot.clientWidth;
+    const points = all.slice(-Math.max(2, Math.floor((width - 42) / 50)));
+    screen.querySelector('[data-trend-note]').textContent = points.length < all.length ? ` Showing the latest ${points.length} of ${all.length} tests.` : '';
+    plot.dataset.width = width;
+    const left = 42;
+    const top = 24;
+    const bottom = plot.clientHeight - 30;
+    const step = (width - left) / points.length;
+    const x = index => left + step * (index + .5);
+    const y = score => bottom - score * (bottom - top) / 100;
+    // A missed test leaves a gap in the student's line.
+    const segments = points.reduce((lines, point, index) => {
+      if (point.score === null) lines.push([]);
+      else lines.at(-1).push(`${x(index)},${y(point.score)}`);
+      return lines;
+    }, [[]]);
+    const above = (point, index) => {
+      if (point.score !== point.batch) return point.score > point.batch;
+      return !(points[index - 1]?.score > point.score || points[index + 1]?.score > point.score);
+    };
+    plot.innerHTML = `<svg aria-hidden="true">
+      <rect x="${left}" y="${y(practiceThreshold)}" width="${width - left}" height="${bottom - y(practiceThreshold)}" fill="var(--orange-tint)" opacity=".6"/>
+      ${[0, 25, 50, 75, 100].map(tick => `<line x1="${left}" x2="${width}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--line)"/><text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end">${tick}%</text>`).join('')}
+      <text x="${left + 10}" y="${bottom - 10}" style="fill:var(--orange-ink)">Below ${practiceThreshold}%: needs practice</text>
+      <polyline points="${points.map((point, index) => `${x(index)},${y(point.batch)}`).join(' ')}" fill="none" stroke="var(--quiet)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+      ${segments.filter(segment => segment.length > 1).map(segment => `<polyline points="${segment.join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}
+      ${points.map((point, index) => `${point.score === null ? `<text class="missed" x="${x(index)}" y="${y(point.batch) + ([points[index - 1], points[index + 1]].every(near => !near || near.batch > point.batch) ? 24 : -12)}" text-anchor="middle">Missed</text>`
+        : `<circle cx="${x(index)}" cy="${y(point.score)}" r="6" fill="${point.score < practiceThreshold ? 'var(--orange)' : 'var(--blue)'}" stroke="var(--surface)" stroke-width="2"/>
+        <text class="v" x="${x(index)}" y="${y(point.score) + (above(point, index) ? -13 : 24)}" text-anchor="middle">${percentage(point.score)}</text>`}
+        <text x="${x(index)}" y="${bottom + 20}" text-anchor="middle">${dateLabel(point.exam.date)}</text>`).join('')}</svg>
+      ${points.map((point, index) => `<button type="button" style="left:${left + step * index}px;width:${step}px" data-action="exam-results" data-index="${point.index}" aria-label="${esc(`${examName(point.exam)}, ${point.score === null ? 'missed' : percentage(point.score)}, batch average ${percentage(point.batch)}`)}"><span class="tip"><b>${esc(examName(point.exam))}</b><br>${point.score === null ? 'Missed' : `${percentage(point.score)} score`}<br>${percentage(point.batch)} batch average</span></button>`).join('')}`;
+  }
+
+  // Latest score on each topic, weakest first. Repeated topics also show every earlier score.
+  function studentTopics(student) {
+    const rows = latestByTopic(batch()).map(({ topic, tests }) => {
+      const given = tests.map(test => ({ batch: test.average, ...studentScore(test.exam, student) })).filter(test => test.score !== null || test.missed);
+      const taken = given.filter(test => test.score !== null);
+      const latest = taken.at(-1);
+      return { topic, tests, given, latest, change: taken.length > 1 ? latest.score - taken.at(-2).score : null };
+    }).filter(row => row.given.length).sort((left, right) => (left.latest?.score ?? -1) - (right.latest?.score ?? -1));
     if (!rows.length) return '';
-    return `<section class="panel"><h2>Progress on repeated topics</h2><ul class="list">${rows.map(({ topic, tests, scores }) => {
-      const change = scores.at(-1).score === null || scores.at(-2).score === null ? null : scores.at(-1).score - scores.at(-2).score;
-      return `<li class="row-head"><div><h3>${esc(topic)}</h3><p class="steps num">${scores.map(({ score, missed }) => `<span>${score === null ? (missed ? 'Missed' : '—') : percentage(score)}</span>`).join(icon('arrow-right'))}</p></div>
-        <div class="gain">${delta(change)}<p class="muted small">Batch ${percentage(tests.at(-2).average)} to ${percentage(tests.at(-1).average)}</p></div>${historyLink(topic, 'Compare with batch', `data-student="${esc(student)}"`)}</li>`;
-    }).join('')}</ul></section>`;
+    return `<section class="panel"><div class="panel-head"><div><h2>Performance by topic</h2><p class="muted small">Latest score on each topic, weakest first</p></div><div class="key"><span><b></b>${esc(student.split(' ')[0])}</span><span><i></i>Batch average</span></div></div>
+      <ul class="scores topics">${rows.map(({ topic, tests, given, latest, change }) => `<li><div><h3>${esc(topic)}</h3>${given.length > 1 ? `<p class="steps small num">${given.map(({ score }) => `<span>${score === null ? 'Missed' : percentage(score)}</span>`).join(icon('arrow-right'))}</p>` : '<p class="muted small">1 test</p>'}</div>
+        ${track(latest?.score ?? null, { mark: latest?.batch ?? null, style: latest && tone(latest.score) === 'down' ? 'down' : '' })}
+        <span class="r">${latest ? `<b class="num">${percentage(latest.score)}</b>` : ''}</span><span class="r">${latest ? `<span class="pill ${tone(latest.score)}">${toneLabel(latest.score)}</span>` : '<span class="pill down">Missed</span>'}</span>
+        <span class="r last">${tests.length > 1 ? `${change === null ? '' : delta(change)}${historyLink(topic, 'Compare', `data-student="${esc(student)}"`)}` : ''}</span></li>`).join('')}</ul></section>`;
   }
 
   function showStudentResult(student, sourceExam, source) {
     const exams = batch().completed;
-    const { average, assigned, submitted } = examStats(exams, student);
+    const tests = studentTests(student);
     const backButton = source === 'topic' && state.history ? back(`Back to test comparison`, 'topic-history', syllabusTopics.indexOf(state.history.topic)).replace('data-action', 'data-keep="1" data-action')
       : source === 'licenses' ? back('Back to licenses', 'go-licenses')
       : source === 'edit' ? back('Back to edit batch', 'edit-batch', groupIndex(batch()))
@@ -720,8 +820,9 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       : back('Back to test results', 'exam-results', Number(sourceExam));
     const profile = batch().roster.find(row => row.name === student);
     const parents = profile ? parentsOf(batch(), profile) : [];
-    showReport(student, `${parents.length ? `<section class="panel parent-line" aria-label="Parents"><span class="pill parent">${parents.length > 1 ? 'Parents' : 'Parent'}</span>${parents.map(parent => `<span>${esc(parent.name)}${parent.contact ? ` <span class="muted">${esc(parent.contact)}</span>` : ''}</span>`).join('')}</section>` : ''}${kpis('Student summary', [['Average score', percentage(average), `Batch average ${percentage(examStats(exams).average)}`], ['Submitted', `${submitted}/${assigned}`, 'tests'], ['Missed', assigned - submitted, assigned - submitted === 1 ? 'test' : 'tests']])}
-      ${studentRepeats(student)}
+    showReport(student, `${parents.length ? `<section class="panel parent-line" aria-label="Parents"><span class="pill parent">${parents.length > 1 ? 'Parents' : 'Parent'}</span>${parents.map(parent => `<span>${esc(parent.name)}${parent.contact ? ` <span class="muted">${esc(parent.contact)}</span>` : ''}</span>`).join('')}</section>` : ''}${studentKpis(student, tests)}
+      ${trendPanel(student, tests)}
+      ${studentTopics(student)}
       <section class="panel"><div class="panel-head"><h2>Results by test</h2><div class="key"><span><b></b>${esc(student.split(' ')[0])}</span><span><i></i>Batch average</span></div></div>
       ${exams.length ? `<ul class="scores four">${exams.map((exam, index) => {
         const result = exam.results.find(row => row.student === student);

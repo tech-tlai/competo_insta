@@ -133,6 +133,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 @media(max-width:900px){.scores>.cols{display:block;padding:0 0 8px!important}.scores>.cols>span:not(.key){display:none}.scores>li,.scores.four>li{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;padding:10px 0}.scores .track{grid-row:2;grid-column:1/-1;margin-bottom:6px}.scores .avg{display:none}}
 @media(max-width:460px){.person .pill{display:none}.person>.pill{display:inline-flex}[data-search]{width:100%}.form-grid{grid-template-columns:minmax(0,1fr)}.kpis.three>div{padding:14px 10px}}
 .grid:has(>.panel>[data-test-setup]){align-items:start}
+.cards{align-items:start}.roster{margin-top:18px;border-top:1px solid var(--line)}.roster .list{max-height:420px;margin:0 0 10px;overflow-y:auto;overscroll-behavior:contain}.roster .list>li{padding:9px 12px 9px 0}.roster .list>li:first-child{border:0}.pager .pick{margin-left:0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
@@ -242,7 +243,12 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       tests: [{ title: 'Linear Equations Topic Test', kind: 'Topic test', topic: 'Linear Equations', questions: questionBank['Linear Equations'], date: '2027-01-20', time: '18:00', duration: 30, release: 'Manually' }]
     }
   };
-  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, sort: 'attention', search: '' };
+  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, sort: 'attention', search: '', openRoster: null, pageSize: 10 };
+  const pageSizes = [5, 10, 20, 50, 0];
+  try {
+    const saved = localStorage.getItem('ct-page-size');
+    if (saved !== null && pageSizes.includes(Number(saved))) state.pageSize = Number(saved);
+  } catch {}
   let nextBatchId = 3;
   const batch = () => batches[state.batch];
   const activeBatches = () => Object.entries(batches).filter(([, group]) => !group.archived);
@@ -252,7 +258,6 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   const accessLabel = student => student.personalPlan ? 'Existing plan' : license.assigned.has(student.id) ? 'Sponsored seat' : 'Needs a seat';
   const count = (key, value) => batch().roster.filter(student => student[key] === value).length;
   const joinedCount = () => count('status', 'Joined');
-  const pageSize = 6;
   const chartPageSize = 8;
 
   const esc = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -497,7 +502,8 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   function showStudentResult(student, sourceExam, source) {
     const exams = batch().completed;
     const { average, assigned, submitted } = examStats(exams, student);
-    const backButton = source === 'dashboard' ? back('Back to overview', 'go-overview')
+    const backButton = source === 'batches' ? back('Back to batches', 'go-manage')
+      : source === 'dashboard' ? back('Back to overview', 'go-overview')
       : sourceExam === undefined ? back('Back to students', 'go-students')
       : back('Back to test results', 'exam-results', Number(sourceExam));
     showReport(student, `${kpis('Student summary', [['Average score', percentage(average), `Batch average ${percentage(examStats(exams).average)}`], ['Submitted', `${submitted}/${assigned}`, 'tests'], ['Missed', assigned - submitted, assigned - submitted === 1 ? 'test' : 'tests']])}
@@ -523,15 +529,17 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   function rosterList() {
     const term = state.search.trim().toLowerCase();
     const roster = batch().roster.filter(student => (state.rosterFilter === 'All' || student.status === state.rosterFilter) && student.name.toLowerCase().includes(term));
-    const start = state.page * pageSize;
+    const size = state.pageSize || Math.max(roster.length, 1);
+    const start = state.page * size;
     if (!roster.length) return `<p class="empty">${term ? 'No student matches that name.' : 'No students in this view.'}</p>`;
-    return `<ul class="list">${roster.slice(start, start + pageSize).map(student => {
+    return `<ul class="list">${roster.slice(start, start + size).map(student => {
       const joinedStudent = student.status === 'Joined';
       const { average, assigned, submitted } = examStats(batch().completed, student.name);
       return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student.name))}</span><div>${joinedStudent ? studentLink(student.name) : `<h3>${esc(student.name)}</h3>`}
         <p class="muted small">${joinedStudent ? `${accessLabel(student)}${assigned ? ` · ${submitted} of ${assigned} tests submitted` : ''}` : 'Waiting to accept the invitation'}</p></div></div>
         ${joinedStudent ? (average === null ? '<span class="muted">No scores yet</span>' : `<span class="id"><span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b></span>`) : '<span class="pill">Invited</span>'}</li>`;
-    }).join('')}</ul>${roster.length > pageSize ? `<div class="pager"><span class="small muted">${start + 1}–${Math.min(start + pageSize, roster.length)} of ${roster.length}</span><div class="actions"><button type="button" class="action" data-page="-1" ${state.page === 0 ? 'disabled' : ''}>Previous</button><button type="button" class="action" data-page="1" ${start + pageSize >= roster.length ? 'disabled' : ''}>Next</button></div></div>` : ''}`;
+    }).join('')}</ul><div class="pager"><label class="pick">Students per page <select id="ct-page-size" data-page-size>${pageSizes.map(value => `<option value="${value}" ${value === state.pageSize ? 'selected' : ''}>${value || 'All'}</option>`).join('')}</select></label>
+      <div class="actions"><span class="small muted" aria-live="polite">${start + 1}–${Math.min(start + size, roster.length)} of ${roster.length}</span>${roster.length > size ? `<button type="button" class="action" data-page="-1" ${state.page === 0 ? 'disabled' : ''}>Previous</button><button type="button" class="action" data-page="1" ${start + size >= roster.length ? 'disabled' : ''}>Next</button>` : ''}</div></div>`;
   }
 
   function tests() {
@@ -548,16 +556,26 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       ${items ? `<ul class="todo">${items}</ul>` : `<p class="empty">${batch().completed.length ? 'Every tested topic is on track.' : 'Suggestions appear after test results are available.'}</p>`}</section></div>`;
   }
 
+  function batchRoster(group, index) {
+    if (!group.roster.length) return `<div class="roster"><p class="empty">No students in this batch yet.</p>${link('Add students', 'batch-students', index)}</div>`;
+    return `<div class="roster"><ul class="list" tabindex="0" aria-label="${esc(`Students in ${group.name}`)}">${group.roster.map(({ name, status }) => {
+      const { average } = examStats(group.completed, name);
+      return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(name))}</span>${status === 'Joined' ? studentLink(name, undefined, 'batches').replace('data-action', `data-index="${index}" data-action`) : `<h3>${esc(name)}</h3>`}</div>
+        ${status === 'Joined' ? `<b class="num">${percentage(average)}</b>` : '<span class="pill">Invited</span>'}</li>`;
+    }).join('')}</ul>${link('Open in Students', 'batch-students', index)}</div>`;
+  }
+
   function manage() {
     const rows = Object.values(batches).map((group, index) => ({ group, index }));
     const active = rows.filter(({ group }) => !group.archived);
     const archived = rows.filter(({ group }) => group.archived);
     return `${header('Batches', action(`${icon('plus')}Create batch`, 'create-batch', 'primary'), '')}
-      ${active.length ? `<div class="grid even">${active.map(({ group, index }) => {
+      ${active.length ? `<div class="grid even cards">${active.map(({ group, index }) => {
+        const open = state.openRoster === index;
         const { average } = examStats(group.completed);
         return `<section class="panel"><div class="panel-head"><h2>${esc(group.name)}</h2><b class="num">${average === null ? '' : `${percentage(average)} average`}</b></div>
           <p class="muted panel-copy">Mathematics at ${timeLabel(group.time)} · ${plural(enrolled(group).length, 'student')} · ${plural(group.tests.length, 'upcoming test')}</p>
-          <div class="actions wide">${action('Open batch', 'open-batch', '', index)}${link('Edit', 'edit-batch', index)}${link('Archive', 'archive-batch', index)}</div></section>`;
+          <div class="actions wide">${action('Open batch', 'open-batch', '', index)}<button type="button" class="action" data-action="toggle-roster" data-index="${index}" aria-expanded="${open}">${icon('users')}${open ? 'Hide students' : 'View students'}</button>${link('Edit', 'edit-batch', index)}${link('Archive', 'archive-batch', index)}</div>${open ? batchRoster(group, index) : ''}</section>`;
       }).join('')}</div>` : '<section class="panel"><p class="empty">Create a batch to start scheduling tests.</p></section>'}
       ${archived.length ? `<section class="panel"><h2>Archived</h2><ul class="list">${archived.map(({ group, index }) => `<li class="row-head"><h3>${esc(group.name)}</h3>${link('Restore', 'restore-batch', index)}</li>`).join('')}</ul></section>` : ''}`;
   }
@@ -911,7 +929,16 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     'completed-exams': () => showReport('Completed tests', `<section class="panel"><h2>Averages and submissions</h2>${examRows(batch().completed)}</section>`),
     'exam-results': showExamResults,
     'student-results': showStudentResults,
-    'student-result': (_, button) => showStudentResult(button.dataset.student, button.dataset.exam, button.dataset.source),
+    'student-result': (index, button) => {
+      if (button.dataset.source === 'batches') Object.assign(state, { batch: Object.keys(batches)[index], page: 0, chartPage: 0, rosterFilter: 'All', search: '' });
+      showStudentResult(button.dataset.student, button.dataset.exam, button.dataset.source);
+    },
+    'toggle-roster': index => {
+      state.openRoster = state.openRoster === index ? null : index;
+      render();
+      screen.querySelector(`[data-action="toggle-roster"][data-index="${index}"]`).focus({ preventScroll: true });
+    },
+    'batch-students': index => selectBatch(Object.keys(batches)[index], 'students'),
     invite,
     schedule: () => schedule(),
     'follow-up': index => schedule(followUpOptions()[index]),
@@ -965,6 +992,15 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   picker.addEventListener('change', () => selectBatch(picker.value, ['students', 'tests', 'progress'].includes(state.view) ? state.view : 'overview'));
   screen.addEventListener('change', event => {
+    if (event.target.matches('[data-page-size]')) {
+      const first = state.page * state.pageSize;
+      state.pageSize = Number(event.target.value);
+      state.page = state.pageSize ? Math.floor(first / state.pageSize) : 0;
+      try { localStorage.setItem('ct-page-size', state.pageSize); } catch {}
+      screen.querySelector('[data-roster]').innerHTML = rosterList();
+      screen.querySelector('[data-page-size]').focus({ preventScroll: true });
+      return;
+    }
     if (!event.target.matches('[data-sort]')) return;
     Object.assign(state, { sort: event.target.value, chartPage: 0 });
     render();

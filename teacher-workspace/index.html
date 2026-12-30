@@ -152,6 +152,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 .scores.five>li{padding-block:8px}
 @media(max-width:600px){.history{font-size:14px}.history th,.history td{padding-inline:7px}.history th:first-child{position:sticky;left:0;padding-left:0;background:var(--surface)}.list .gain{flex:1 0 100%;order:2;margin:0;display:flex;align-items:center;gap:10px;text-align:left}.list .gain p{margin:0}.list .gain+.link-button{min-width:0}}
 @media(max-width:900px){.scores.four .avg{display:block}}
+
+.pill.parent,.avatar.parent{background:var(--track);color:var(--ink)}.parents-head{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.relation .link-button{min-height:0;font-size:inherit}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.filters button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--quiet);font-size:14px;font-weight:600}.filters button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);color:var(--blue)}
+.parent-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:14px}
+@media(max-width:460px){.pill+.pill.parent{display:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
@@ -278,6 +283,15 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   const batches = {
     morning: {
       name: 'Batch 1 – Morning', time: '07:00',
+      parents: [
+        { name: 'Suresh Menon', contact: 'suresh@example.com', status: 'Joined', children: ['Aarav Menon', 'Dev Menon'] },
+        { name: 'Priya Nair', contact: 'priya@example.com', status: 'Joined', children: ['Ananya Nair'] },
+        { name: 'Vinod Nair', contact: 'vinod@example.com', status: 'Joined', children: ['Ananya Nair'] },
+        { name: 'Leena Joseph', contact: 'leena@example.com', status: 'Joined', children: ['Diya Joseph', 'Maya Joseph'] },
+        { name: 'Anil Pillai', contact: 'anil@example.com', status: 'Joined', children: ['Meera Pillai'] },
+        { name: 'Beena Thomas', contact: 'beena@example.com', status: 'Joined', children: [] },
+        { name: 'george.parent@example.com', contact: 'george.parent@example.com', status: 'Invited', children: [] }
+      ],
       roster: [...joined(names, 4), { name: 'Nila Biju', status: 'Invited' }, { name: 'Varun Simon', status: 'Invited' }],
       completed: completedExams(names, [
         [9, 10, 11, 10, 11, 11, 13, 14, 13, 14, 12, null, 14, 13, 12, 14, 11, 13, 12, null],
@@ -294,6 +308,10 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     },
     evening: {
       name: 'Batch 2 – Evening', time: '18:00',
+      parents: [
+        { name: 'Rekha Jose', contact: 'rekha@example.com', status: 'Joined', children: ['Anika Jose'] },
+        { name: 'Manoj Das', contact: 'manoj@example.com', status: 'Joined', children: ['Kabir Das', 'Anushka Das'] }
+      ],
       roster: [...joined(eveningNames, 2), { name: 'Kevin Biju', status: 'Invited' }],
       completed: completedExams(eveningNames, [
         [8, 9, 7, 10, 13, 12, 11, 10, null, 11],
@@ -309,7 +327,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       tests: [{ title: 'Linear Equations Topic Test', kind: 'Topic test', topic: 'Linear Equations', questions: questionBank['Linear Equations'], date: '2027-01-20', time: '18:00', duration: 30, release: 'Manually' }]
     }
   };
-  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, sort: 'attention', search: '', openRoster: null, pageSize: 10, seats: { tab: 'assigned', batch: 'all', search: '', page: 0 } };
+  const state = { batch: 'morning', view: 'overview', rosterFilter: 'All', page: 0, chartPage: 0, people: 'students', sort: 'attention', search: '', openRoster: null, pageSize: 10, seats: { tab: 'assigned', batch: 'all', search: '', page: 0 } };
   const pageSizes = [5, 10, 20, 50, 0];
   try {
     const saved = localStorage.getItem('ct-page-size');
@@ -700,7 +718,9 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       : source === 'dashboard' ? back('Back to overview', 'go-overview')
       : sourceExam === undefined ? back('Back to students', 'go-students')
       : back('Back to test results', 'exam-results', Number(sourceExam));
-    showReport(student, `${kpis('Student summary', [['Average score', percentage(average), `Batch average ${percentage(examStats(exams).average)}`], ['Submitted', `${submitted}/${assigned}`, 'tests'], ['Missed', assigned - submitted, assigned - submitted === 1 ? 'test' : 'tests']])}
+    const profile = batch().roster.find(row => row.name === student);
+    const parents = profile ? parentsOf(batch(), profile) : [];
+    showReport(student, `${parents.length ? `<section class="panel parent-line" aria-label="Parents"><span class="pill parent">${parents.length > 1 ? 'Parents' : 'Parent'}</span>${parents.map(parent => `<span>${esc(parent.name)}${parent.contact ? ` <span class="muted">${esc(parent.contact)}</span>` : ''}</span>`).join('')}</section>` : ''}${kpis('Student summary', [['Average score', percentage(average), `Batch average ${percentage(examStats(exams).average)}`], ['Submitted', `${submitted}/${assigned}`, 'tests'], ['Missed', assigned - submitted, assigned - submitted === 1 ? 'test' : 'tests']])}
       ${studentRepeats(student)}
       <section class="panel"><div class="panel-head"><h2>Results by test</h2><div class="key"><span><b></b>${esc(student.split(' ')[0])}</span><span><i></i>Batch average</span></div></div>
       ${exams.length ? `<ul class="scores four">${exams.map((exam, index) => {
@@ -730,7 +750,9 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   function editRoster(group) {
     return `<div class="panel-head"><div><h2>Students</h2><p class="muted small">${plural(enrolled(group).length, 'student')} joined, ${group.roster.length} in total</p></div><button type="button" class="action" data-action="invite-to" data-index="${groupIndex(group)}">${icon('user-plus')}Invite students</button></div>
-      ${group.roster.length ? `<ul class="list">${memberRows(group, 'edit')}</ul>` : '<p class="empty">No students in this batch yet.</p>'}`;
+      ${group.roster.length ? `<ul class="list">${memberRows(group, 'edit')}</ul>` : '<p class="empty">No students in this batch yet.</p>'}
+      <div class="panel-head parents-head"><div><h2>Parents</h2><p class="muted small">Parents don’t receive tests or use seats</p></div><button type="button" class="action" data-action="invite-parent" data-index="${groupIndex(group)}">${icon('user-plus')}Invite parents</button></div>
+      ${group.parents.length ? `<ul class="list">${group.parents.map(parent => parentRow(group, parent, 'edit')).join('')}</ul>` : '<p class="empty">No parents in this batch yet.</p>'}`;
   }
 
   // Redraw after a roster change without losing scroll position or unsaved batch details.
@@ -739,7 +761,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     if (editing) editing.innerHTML = editRoster(groupAt(Number(editing.dataset.batchRoster)));
     else {
       if (state.rosterFilter !== 'All' && !count('status', state.rosterFilter)) state.rosterFilter = 'All';
-      const matching = batch().roster.filter(student => state.rosterFilter === 'All' || student.status === state.rosterFilter).length;
+      const matching = state.people === 'parents' ? batch().parents.length : batch().roster.filter(student => state.rosterFilter === 'All' || student.status === state.rosterFilter).length;
       state.page = state.pageSize ? Math.min(state.page, Math.max(0, Math.ceil(matching / state.pageSize) - 1)) : 0;
       render();
     }
@@ -753,10 +775,22 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const student = group.roster[Number(button.dataset.member)];
     const canTransfer = activeBatches().some(([, other]) => other !== group);
     const item = (label, key, name, extra = '') => `<button type="button" data-action="${key}" data-index="${index}" data-member="${button.dataset.member}" ${extra}>${icon(name)}${label}</button>`;
-    menu.innerHTML = `${item('Edit', 'student-edit', 'pencil')}
+    openMenu(button, 'Manage student', `${item('Edit', 'student-edit', 'pencil')}
       ${item(canTransfer ? 'Transfer to another batch' : 'Transfer (no other batch)', 'student-transfer', 'arrow-right-left', canTransfer ? '' : 'disabled')}
       ${student.status === 'Joined' ? item('Suspend', 'student-suspend', 'circle-pause') : student.status === 'Suspended' ? item('Reactivate', 'student-reactivate', 'circle-play') : ''}
-      ${item(student.status === 'Invited' ? 'Cancel invitation' : 'Delete from batch', 'student-delete', 'trash-2', 'class="danger"')}`;
+      ${item(student.status === 'Invited' ? 'Cancel invitation' : 'Delete from batch', 'student-delete', 'trash-2', 'class="danger"')}`);
+  }
+
+  function openParentMenu(index, button) {
+    const parent = groupAt(index).parents[Number(button.dataset.member)];
+    const item = (label, key, name, extra = '') => `<button type="button" data-action="${key}" data-index="${index}" data-member="${button.dataset.member}" ${extra}>${icon(name)}${label}</button>`;
+    openMenu(button, 'Manage parent', `${item('Edit', 'parent-edit', 'pencil')}
+      ${item(parent.status === 'Invited' ? 'Cancel invitation' : 'Remove from batch', 'parent-remove', 'trash-2', 'class="danger"')}`);
+  }
+
+  function openMenu(button, label, items) {
+    menu.innerHTML = items;
+    menu.setAttribute('aria-label', label);
     menu.showPopover();
     const at = button.getBoundingClientRect();
     menuAnchor = { button, top: at.top };
@@ -767,11 +801,62 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   }
 
   const sameName = (left, right) => left.trim().toLowerCase() === right.trim().toLowerCase();
+  const parentAction = run => (index, button) => {
+    menu.hidePopover();
+    const group = groupAt(index);
+    run(group, group.parents[Number(button.dataset.member)]);
+  };
   const memberAction = run => (index, button) => {
     menu.hidePopover();
     const group = groupAt(index);
     run(group, group.roster[Number(button.dataset.member)]);
   };
+
+  // Parents are kept apart from the roster, so they never count in averages, tests or seats.
+  const childrenOf = (group, parent) => group.roster.filter(student => student.id && parent.children.includes(student.id));
+  const parentsOf = (group, student) => group.parents.filter(parent => student.id && parent.children.includes(student.id));
+  const parentMenuButton = (group, parent) => `<button type="button" class="more" data-action="parent-menu" data-index="${groupIndex(group)}" data-member="${group.parents.indexOf(parent)}" aria-label="${esc(`Manage ${parent.name}`)}">${icon('ellipsis-vertical')}</button>`;
+
+  function parentRow(group, parent, source) {
+    const children = childrenOf(group, parent);
+    const relation = parent.status === 'Invited' ? 'Waiting to accept the invitation'
+      : children.length ? `Parent of ${children.map(child => studentLink(child.name, undefined, source).replace('data-action', `data-index="${groupIndex(group)}" data-action`)).join(', ')}`
+      : 'Not linked to a student';
+    return `<li class="row-head person"><div class="id"><span class="avatar parent" aria-hidden="true">${esc(initials(parent.name))}</span><div><h3>${esc(parent.name)}</h3><p class="muted small relation">${relation}</p></div></div>
+      <span class="id">${parent.status === 'Invited' ? '<span class="pill">Invited</span>' : ''}<span class="pill parent">Parent</span>${parentMenuButton(group, parent)}</span></li>`;
+  }
+
+  // A parent goes with their child, and stays only while another child is in the batch.
+  function moveParents(group, student, target) {
+    for (const parent of parentsOf(group, student)) {
+      if (target && !target.parents.includes(parent)) target.parents.push(parent);
+      if (childrenOf(group, parent).length === 1) group.parents.splice(group.parents.indexOf(parent), 1);
+    }
+  }
+
+  function parentNote(group, student, moving) {
+    const names = parentsOf(group, student).map(parent => parent.name);
+    if (!names.length) return '';
+    const many = names.length > 1;
+    return `<p class="muted small">${many ? 'Parents' : 'Parent'} ${esc(names.join(' and '))} ${moving ? `${many ? 'move' : 'moves'} too. They also stay here if they have another child in this batch.` : `${many ? 'are' : 'is'} removed too, unless they have another child in this batch.`}</p>`;
+  }
+
+  function editParent(group, parent) {
+    openDialog('Edit parent', `<label>Name<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(parent.name)}"></label>
+      <label>Email or phone (optional)<input name="contact" type="text" maxlength="80" autocomplete="off" value="${esc(parent.contact ?? '')}"></label>`, 'Save changes', data => {
+      Object.assign(parent, { name: data.get('name').trim(), contact: data.get('contact').trim() });
+      rosterChanged(`${parent.name} saved.`);
+    }, { validate: data => data.get('name').trim() ? '' : 'Enter a name.' });
+  }
+
+  function removeParent(group, parent) {
+    const invited = parent.status === 'Invited';
+    openDialog(invited ? 'Cancel invitation' : 'Remove parent', `<p>${invited ? 'Cancel the invitation for' : 'Remove'} <strong>${esc(parent.name)}</strong> ${invited ? 'to' : 'from'} ${esc(group.name)}?</p>
+      ${invited ? '' : '<p class="muted small">Their children stay in the batch.</p>'}`, invited ? 'Cancel invitation' : 'Remove parent', () => {
+      group.parents.splice(group.parents.indexOf(parent), 1);
+      rosterChanged(invited ? `Invitation for ${parent.name} cancelled.` : `${parent.name} removed from ${group.name}.`);
+    }, { danger: true });
+  }
 
   function editStudent(group, student) {
     const taken = name => Object.values(batches).some(other => other.roster.some(row => row !== student && sameName(row.name, name))
@@ -799,7 +884,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     const sameExam = (left, right) => left.topic === right.topic && left.date === right.date;
     openDialog('Transfer student', `<p>Move <strong>${esc(student.name)}</strong> from ${esc(group.name)}.</p>
       <label>New batch<select name="batch">${targets.map(([key, other]) => `<option value="${key}">${esc(other.name)}</option>`).join('')}</select></label>
-      <p class="muted small">${student.status === 'Invited' ? 'The invitation moves to the new batch.' : 'Marks from tests both batches took move too, so both batch averages may change. Marks from other tests stay in this batch’s records. A sponsored seat moves with the student.'}</p>`, 'Transfer student', data => {
+      <p class="muted small">${student.status === 'Invited' ? 'The invitation moves to the new batch.' : 'Marks from tests both batches took move too, so both batch averages may change. Marks from other tests stay in this batch’s records. A sponsored seat moves with the student.'}</p>${parentNote(group, student, true)}`, 'Transfer student', data => {
       const target = batches[data.get('batch')];
       group.completed.forEach(exam => {
         const shared = target.completed.find(other => sameExam(other, exam));
@@ -809,6 +894,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         if (!shared.results.some(result => result.student === student.name)) shared.results.push(row);
       });
       leaveTests(group, student);
+      moveParents(group, student, target);
       group.roster.splice(group.roster.indexOf(student), 1);
       target.roster.push(student);
       rosterChanged(`${student.name} moved to ${target.name}.`);
@@ -831,8 +917,9 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
   function deleteStudent(group, student) {
     const invited = student.status === 'Invited';
     openDialog(invited ? 'Cancel invitation' : 'Delete student', `<p>${invited ? 'Cancel the invitation for' : 'Delete'} <strong>${esc(student.name)}</strong> ${invited ? 'to' : 'from'} ${esc(group.name)}?</p>
-      ${invited ? '' : '<p class="muted small">This can’t be undone. A sponsored seat returns to your shared pool. Past marks stay in this batch’s test results. To pause access instead, suspend the student.</p>'}`, invited ? 'Cancel invitation' : 'Delete student', () => {
+      ${invited ? '' : '<p class="muted small">This can’t be undone. A sponsored seat returns to your shared pool. Past marks stay in this batch’s test results. To pause access instead, suspend the student.</p>'}${parentNote(group, student)}`, invited ? 'Cancel invitation' : 'Delete student', () => {
       leaveTests(group, student);
+      moveParents(group, student);
       group.roster.splice(group.roster.indexOf(student), 1);
       license.assigned.delete(student.id);
       rosterChanged(invited ? `Invitation for ${student.name} cancelled.` : `${student.name} deleted from ${group.name}.`);
@@ -841,14 +928,32 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
 
   // ---- batch pages ----
   function students() {
-    return `${header('Students', action(`${icon('user-plus')}Invite students`, 'invite', 'primary'))}
+    const parents = state.people === 'parents';
+    const tab = (key, label, total) => `<button type="button" data-people="${key}" aria-pressed="${(state.people === key)}">${label} ${total}</button>`;
+    return `${header('Students', parents ? action(`${icon('user-plus')}Invite parents`, 'invite-parent', 'primary', groupIndex(batch())) : action(`${icon('user-plus')}Invite students`, 'invite', 'primary'))}
       <section class="panel" aria-label="Batch roster"><div class="panel-head">
-        <div class="seg" role="group" aria-label="Filter by invitation status">${['All', 'Joined', 'Invited', ...(count('status', 'Suspended') ? ['Suspended'] : [])].map(filter => `<button type="button" data-filter="${filter}" aria-pressed="${state.rosterFilter === filter}">${filter} ${filter === 'All' ? batch().roster.length : count('status', filter)}</button>`).join('')}</div>
-        <input type="search" id="ct-search" data-search placeholder="Find a student" aria-label="Find a student" value="${esc(state.search)}"></div>
+        <div class="seg" role="group" aria-label="Show students or parents">${tab('students', 'Students', batch().roster.length)}${tab('parents', 'Parents', batch().parents.length)}</div>
+        <input type="search" id="ct-search" data-search placeholder="${parents ? 'Find a parent or student' : 'Find a student'}" aria-label="${parents ? 'Find a parent or student' : 'Find a student'}" value="${esc(state.search)}"></div>
+      ${parents ? '' : `<div class="filters" role="group" aria-label="Filter by invitation status">${['All', 'Joined', 'Invited', ...(count('status', 'Suspended') ? ['Suspended'] : [])].map(filter => `<button type="button" data-filter="${filter}" aria-pressed="${state.rosterFilter === filter}">${filter} ${filter === 'All' ? batch().roster.length : count('status', filter)}</button>`).join('')}</div>`}
       <div data-roster>${rosterList()}</div></section>`;
   }
 
+  function parentList() {
+    const term = state.search.trim().toLowerCase();
+    const rows = batch().parents.filter(parent => [parent.name, ...childrenOf(batch(), parent).map(child => child.name)].some(name => name.toLowerCase().includes(term)));
+    if (!rows.length) return `<p class="empty">${term ? 'No parent or student matches that name.' : 'No parents in this batch yet.'}</p>`;
+    const size = state.pageSize || rows.length;
+    const start = state.page * size;
+    return `<ul class="list">${rows.slice(start, start + size).map(parent => parentRow(batch(), parent)).join('')}</ul>${rosterPager('Parents', rows.length, start, size)}`;
+  }
+
+  function rosterPager(label, total, start, size) {
+    return `<div class="pager"><label class="pick">${label} per page <select id="ct-page-size" data-page-size>${pageSizes.map(value => `<option value="${value}" ${value === state.pageSize ? 'selected' : ''}>${value || 'All'}</option>`).join('')}</select></label>
+      <div class="actions"><span class="small muted" aria-live="polite">${start + 1}–${Math.min(start + size, total)} of ${total}</span>${total > size ? `<button type="button" class="action" data-page="-1" ${state.page === 0 ? 'disabled' : ''}>Previous</button><button type="button" class="action" data-page="1" ${start + size >= total ? 'disabled' : ''}>Next</button>` : ''}</div></div>`;
+  }
+
   function rosterList() {
+    if (state.people === 'parents') return parentList();
     const term = state.search.trim().toLowerCase();
     const roster = batch().roster.filter(student => (state.rosterFilter === 'All' || student.status === state.rosterFilter) && student.name.toLowerCase().includes(term));
     const size = state.pageSize || Math.max(roster.length, 1);
@@ -860,8 +965,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       return `<li class="row-head person"><div class="id"><span class="avatar" aria-hidden="true">${esc(initials(student.name))}</span><div>${known ? studentLink(student.name) : `<h3>${esc(student.name)}</h3>`}
         <p class="muted small">${known ? `${student.contact ? `${esc(student.contact)} · ` : ''}${accessLabel(student)}${assigned ? ` · ${submitted} of ${assigned} tests submitted` : ''}` : 'Waiting to accept the invitation'}</p></div></div>
         <span class="id">${student.status !== 'Joined' ? statusPill(student) : average === null ? '<span class="muted">No scores yet</span>' : `<span class="pill ${tone(average)}">${toneLabel(average)}</span><b class="num">${percentage(average)}</b>`}${menuButton(batch(), student)}</span></li>`;
-    }).join('')}</ul><div class="pager"><label class="pick">Students per page <select id="ct-page-size" data-page-size>${pageSizes.map(value => `<option value="${value}" ${value === state.pageSize ? 'selected' : ''}>${value || 'All'}</option>`).join('')}</select></label>
-      <div class="actions"><span class="small muted" aria-live="polite">${start + 1}–${Math.min(start + size, roster.length)} of ${roster.length}</span>${roster.length > size ? `<button type="button" class="action" data-page="-1" ${state.page === 0 ? 'disabled' : ''}>Previous</button><button type="button" class="action" data-page="1" ${start + size >= roster.length ? 'disabled' : ''}>Next</button>` : ''}</div></div>`;
+    }).join('')}</ul>${rosterPager('Students', roster.length, start, size)}`;
   }
 
   function tests() {
@@ -893,7 +997,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
         const open = state.openRoster === index;
         const { average } = examStats(group.completed);
         return `<section class="panel"><div class="panel-head"><h2>${esc(group.name)}</h2><b class="num">${average === null ? '' : `${percentage(average)} average`}</b></div>
-          <p class="muted panel-copy">Mathematics at ${timeLabel(group.time)} · ${plural(enrolled(group).length, 'student')} · ${plural(group.tests.length, 'upcoming test')}</p>
+          <p class="muted panel-copy">Mathematics at ${timeLabel(group.time)} · ${plural(enrolled(group).length, 'student')} · ${plural(group.parents.filter(parent => parent.status === 'Joined').length, 'parent')} · ${plural(group.tests.length, 'upcoming test')}</p>
           <div class="actions wide">${action('Open batch', 'open-batch', '', index)}<button type="button" class="action" data-action="toggle-roster" data-index="${index}" aria-expanded="${open}">${icon('users')}${open ? 'Hide students' : 'View students'}</button>${link('Edit', 'edit-batch', index)}${link('Archive', 'archive-batch', index)}</div>${open ? batchRoster(group, index) : ''}</section>`;
       }).join('')}</div>` : '<section class="panel"><p class="empty">Create a batch to start scheduling tests.</p></section>'}
       ${archived.length ? `<section class="panel"><h2>Archived</h2><ul class="list">${archived.map(({ group, index }) => `<li class="row-head"><h3>${esc(group.name)}</h3>${link('Restore', 'restore-batch', index)}</li>`).join('')}</ul></section>` : ''}`;
@@ -1045,19 +1149,24 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     dialog.showModal();
   }
 
-  function invite(group = batch()) {
-    openDialog('Invite a student', `<p class="muted">Invite to ${esc(group.name)}. Existing students can accept with their Competo account. New students can register from the invitation.</p>
-      <label>Student email or phone<input name="contact" required maxlength="80" autocomplete="off" placeholder="student@example.com"></label>`, 'Send invitation', data => {
+  function invite(group = batch(), parents = false) {
+    const person = parents ? 'parent' : 'student';
+    openDialog(`Invite a ${person}`, `<p class="muted">Invite to ${esc(group.name)}. ${parents ? 'They join as a parent, so they won’t receive tests or need a seat. They’re linked to a student only after the student confirms.' : 'Existing students can accept with their Competo account. New students can register from the invitation.'}</p>
+      <label>${parents ? 'Parent' : 'Student'} email or phone<input name="contact" required maxlength="80" autocomplete="off" placeholder="${person}@example.com"></label>`, 'Send invitation', data => {
       const contact = data.get('contact').trim();
-      group.roster.unshift({ name: contact, contact, status: 'Invited' });
-      if (screen.querySelector('[data-batch-roster]')) return rosterChanged('Invitation added to the roster.');
-      Object.assign(state, { rosterFilter: 'Invited', page: 0, search: '' });
-      show('students', 'Invitation added to the roster.');
+      if (parents) group.parents.unshift({ name: contact, contact, status: 'Invited', children: [] });
+      else group.roster.unshift({ name: contact, contact, status: 'Invited' });
+      const message = parents ? 'Parent invited.' : 'Invitation added to the roster.';
+      if (screen.querySelector('[data-batch-roster]')) return rosterChanged(message);
+      Object.assign(state, { people: parents ? 'parents' : 'students', rosterFilter: parents ? 'All' : 'Invited', page: 0, search: '' });
+      show('students', message);
     }, { validate: data => {
       const contact = data.get('contact').trim();
       if (!contact) return 'Enter an email or phone number.';
-      const existing = Object.values(batches).find(other => other.roster.some(student => sameName(student.name, contact) || sameName(student.contact ?? '', contact)));
-      return existing ? `This student is already in ${existing.name}.` : '';
+      const same = row => sameName(row.name, contact) || sameName(row.contact ?? '', contact);
+      if (group.parents.some(same)) return 'This person is already in this batch as a parent.';
+      const existing = Object.values(batches).find(other => other.roster.some(same));
+      return existing ? `This person is already a student in ${existing.name}.` : '';
     } });
   }
 
@@ -1085,7 +1194,7 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       if (existing) Object.assign(existing, { name, time });
       else {
         const id = `batch-${nextBatchId++}`;
-        batches[id] = { name, time, roster: [], tests: [], completed: [] };
+        batches[id] = { name, time, roster: [], parents: [], tests: [], completed: [] };
         if (!batch()) state.batch = id;
       }
       show('manage', existing ? 'Batch details saved.' : 'Batch created.');
@@ -1323,9 +1432,16 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
       render();
       screen.querySelector(`[data-action="toggle-roster"][data-index="${index}"]`).focus({ preventScroll: true });
     },
-    'batch-students': index => selectBatch(Object.keys(batches)[index], 'students'),
+    'batch-students': index => {
+      state.people = 'students';
+      selectBatch(Object.keys(batches)[index], 'students');
+    },
     invite: () => invite(),
     'invite-to': index => invite(groupAt(index)),
+    'invite-parent': index => invite(groupAt(index), true),
+    'parent-menu': openParentMenu,
+    'parent-edit': parentAction(editParent),
+    'parent-remove': parentAction(removeParent),
     'student-menu': openStudentMenu,
     'student-edit': memberAction(editStudent),
     'student-transfer': memberAction(transferStudent),
@@ -1367,6 +1483,11 @@ nav button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;
     if (!button) return;
     if (button.dataset.view) show(button.dataset.view);
     if (button.dataset.action) actions[button.dataset.action](Number(button.dataset.index), button);
+    if (button.dataset.people) {
+      Object.assign(state, { people: button.dataset.people, page: 0, rosterFilter: 'All', search: '' });
+      render();
+      screen.querySelector(`[data-people="${state.people}"]`).focus();
+    }
     if (button.dataset.filter) {
       state.rosterFilter = button.dataset.filter;
       state.page = 0;

@@ -1,0 +1,23 @@
+Thermodynamics in 7 slides 🔥 The must-know points from NCERT Class 11 Chemistry (Ch 5) 👇
+
+✅ Open system: matter + energy exchanged. Closed: only energy. Isolated: neither
+✅ State functions: U, H, S, G, p, V, T. Path functions: q and w
+✅ First law: ΔU = q + w (w is + when work is done ON the system)
+✅ Constant external pressure: w = −pₑₓΔV. Expansion into vacuum: w = 0
+✅ Reversible isothermal (ideal gas): w = −2.303 nRT log(Vf/Vi), ΔU = 0
+✅ qv = ΔU and qp = ΔH
+✅ ΔH = ΔU + Δn(g)RT, count only gas moles
+✅ 1 mol ideal gas: Cp − Cv = R
+✅ Hess's law: total ΔH is the same by any path
+✅ Formation data: products − reactants. Bond enthalpies: reactants − products
+✅ ΔG = ΔH − TΔS. ΔG < 0 means spontaneous at constant T and p
+✅ ΔG° = −RT ln K, so ΔG° < 0 means K > 1
+
+⚠️ Common trap: ΔH is usually in kJ and ΔS in J. Convert units before using ΔG = ΔH − TΔS!
+
+🧠 Quiz on slide 7: above which temperature does the reaction become spontaneous? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#jee #neet #keam #viteee #srmjee #jeemains #neet2027 #jee2027 #chemistry #thermodynamics #enthalpy #entropy #gibbsenergy #hesslaw #physicalchemistry #class11chemistry #ncertchemistry #jeechemistry #neetchemistry #chemistryformulas #chemistrytricks #jeepreparation #neetpreparation #competo

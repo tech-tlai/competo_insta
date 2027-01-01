@@ -1,0 +1,20 @@
+Biotechnology: Tools & Processes in 7 slides 🧬 The must-know points from NCERT Class 12 Biology (Ch 9) 👇
+
+✅ EcoRI cuts between G and A in the palindrome 5′-GAATTC-3′ → sticky ends
+✅ Naming: E = genus, co = species, R = strain RY13, I = order of isolation
+✅ DNA ligase joins fragments cut by the same restriction enzyme
+✅ Cell lysis: lysozyme (bacteria), cellulase (plants), chitinase (fungi)
+✅ Gel electrophoresis: DNA is negative → moves to the anode, and smaller fragments travel farther
+✅ Ethidium bromide + UV → bright orange bands
+✅ pBR322: ori controls copy number, ampᴿ and tetᴿ are selectable markers
+✅ Insertional inactivation of lacZ: blue = no insert, colourless = recombinant
+✅ PCR: denaturation → annealing → extension with Taq polymerase (from Thermus aquaticus), about 1 billion copies in 30 cycles
+✅ Gene transfer: Ca²⁺ + 42 °C heat shock, microinjection, gene gun, Agrobacterium (Ti plasmid)
+✅ Bioreactors: 100–1000 L, followed by downstream processing (separation + purification)
+
+🧠 Quiz on slide 7: a gene is inserted at the BamHI site of pBR322. On which medium will the recombinant E. coli grow? Comment A, B, C or D and we'll post the solution in the comments.
+
+📌 Save this for revision and share it with your study group.
+➕ Follow @competo.urexambuddy for daily quick tips for NEET, JEE, KEAM, VITEEE & SRMJEE.
+
+#neet #viteee #srmjee #neet2027 #neetbiology #biology #biotechnology #recombinantdna #pcr #ecori #pbr322 #gelelectrophoresis #geneticengineering #class12biology #ncertbiology #neetpreparation #neetug #biologynotes #competo
